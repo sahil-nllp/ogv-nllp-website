@@ -142,7 +142,7 @@ export default function Hero() {
             className="w-[28vw] h-[58vh] flex-shrink-0 origin-center"
             style={{ willChange: 'transform' }}
           >
-            <div className="relative w-full h-full overflow-hidden">
+            <div className="relative w-full h-full overflow-hidden rounded-2xl">
               <div className="absolute inset-0 w-full h-full">
                 <video
                   autoPlay
@@ -210,7 +210,12 @@ export default function Hero() {
 
       {/* Main Huge Text Overlay - Scrolls Naturally */}
       {/* Positioned at the top of the 200vh container, so it leaves the screen as you scroll down */}
-      <div className="absolute top-[50vh] xl:top-[70vh] -translate-y-[40%] left-0 w-full pointer-events-none z-10 flex justify-center overflow-visible">
+      <div className="absolute top-[50vh] xl:top-[70vh] -translate-y-[40%] left-0 w-full pointer-events-none z-10 flex flex-col items-center overflow-visible">
+        <div className="w-full px-[4vw] flex justify-end mb-1">
+          <span className="font-playfair text-sm md:text-base lg:text-lg font-medium custom-metallic-text tracking-wide">
+            We plumb ideas into market ready ventures.
+          </span>
+        </div>
         <h1 ref={textRef} className="select-none flex justify-center w-full px-[4vw]">
           <span className="block font-playfair text-[19vw] leading-none tracking-[-0.04em] font-bold custom-metallic-text whitespace-nowrap scale-y-110 md:scale-y-100">
             OGV/NLLP
@@ -233,59 +238,59 @@ export default function Hero() {
       >
         
         {/* Hospital Building CSS Line Art at top right */}
-        <div ref={hospitalRef} className="absolute top-[20vh] right-[8vw] z-0 opacity-20 hidden md:flex items-end justify-center w-64 h-64">
+        {/* <div ref={hospitalRef} className="absolute top-[20vh] right-[8vw] z-0 opacity-20 hidden md:flex items-end justify-center w-64 h-64"> */}
           
           {/* Base structure - Left Wing */}
-          <div className="draw-anim absolute bottom-0 left-[10%] w-[30%] h-[40%] border-t border-l border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
+          {/* <div className="draw-anim absolute bottom-0 left-[10%] w-[30%] h-[40%] border-t border-l border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
             {[1, 2, 3].map(i => (
               <div key={`left-win-${i}`} className="draw-anim w-full h-4 border border-[#e1e3de]/40 flex gap-1 p-0.5">
                 <div className="w-1/2 h-full bg-[#e1e3de]/10 animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
                 <div className="w-1/2 h-full bg-[#e1e3de]/10" />
               </div>
             ))}
-          </div>
+          </div> */}
 
           {/* Main Central Tower */}
-          <div className="draw-anim absolute bottom-0 left-[35%] w-[40%] h-[80%] border-t border-l border-r border-[#e1e3de] flex flex-col items-center justify-end pb-2 gap-2 z-10 bg-[#0c0d0c]">
+          {/* <div className="draw-anim absolute bottom-0 left-[35%] w-[40%] h-[80%] border-t border-l border-r border-[#e1e3de] flex flex-col items-center justify-end pb-2 gap-2 z-10 bg-[#0c0d0c]"> */}
             {/* Helipad / Roof structure - Moved down slightly to not rely entirely on negative top */}
-            <div className="draw-anim absolute top-0 -translate-y-[120%] w-[110%] h-5 border border-[#e1e3de] flex items-center justify-center bg-[#0c0d0c]">
+            {/* <div className="draw-anim absolute top-0 -translate-y-[120%] w-[110%] h-5 border border-[#e1e3de] flex items-center justify-center bg-[#0c0d0c]">
               <span className="draw-anim text-[10px] font-mono text-[#e1e3de] leading-none select-none">H</span>
-            </div>
+            </div> */}
             
             {/* Tower Windows */}
-            {[1, 2, 3, 4, 5, 6].map(i => (
+            {/* {[1, 2, 3, 4, 5, 6].map(i => (
               <div key={`tower-win-${i}`} className="draw-anim w-[80%] h-4 flex gap-1">
                 <div className="w-1/3 h-full border border-[#e1e3de]/30" />
                 <div className="w-1/3 h-full border border-[#e1e3de]/30 bg-[#e1e3de]/20" />
                 <div className="w-1/3 h-full border border-[#e1e3de]/30" />
               </div>
-            ))}
+            ))} */}
 
             {/* Entrance Canopy */}
-            <div className="draw-anim w-[120%] h-6 border-t border-[#e1e3de] mt-2 relative">
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[1px] bg-[#e1e3de] shadow-[0_4px_12px_rgba(225,227,222,0.8)]" />
+            {/* <div className="draw-anim w-[120%] h-6 border-t border-[#e1e3de] mt-2 relative"> */}
+              {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[1px] bg-[#e1e3de] shadow-[0_4px_12px_rgba(225,227,222,0.8)]" /> */}
               {/* Medical Cross above entrance - completely revamped container */}
-              <div className="draw-anim absolute top-[-12px] left-1/2 -translate-x-1/2 w-3 h-3 bg-transparent z-20">
+              {/* <div className="draw-anim absolute top-[-12px] left-1/2 -translate-x-1/2 w-3 h-3 bg-transparent z-20"> */}
                 {/* Horizontal line */}
-                <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-[1.5px] bg-[#e1e3de]" />
+                {/* <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-[1.5px] bg-[#e1e3de]" /> */}
                 {/* Vertical line */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 h-full w-[1.5px] bg-[#e1e3de]" />
+                {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 h-full w-[1.5px] bg-[#e1e3de]" />
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* Base structure - Right Wing */}
-          <div className="draw-anim absolute bottom-0 right-[5%] w-[25%] h-[55%] border-t border-r border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
+          {/* <div className="draw-anim absolute bottom-0 right-[5%] w-[25%] h-[55%] border-t border-r border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
             {[1, 2, 3, 4].map(i => (
               <div key={`right-win-${i}`} className="draw-anim w-full h-3 border border-[#e1e3de]/40 flex gap-0.5" />
             ))}
-          </div>
+          </div> */}
 
           {/* Ground Line */}
-          <div className="draw-anim absolute bottom-0 left-0 w-full h-[1px] bg-[#e1e3de]" />
+          {/* <div className="draw-anim absolute bottom-0 left-0 w-full h-[1px] bg-[#e1e3de]" /> */}
 
           {/* Decorative scanner line */}
-          <div className="absolute top-0 left-0 w-full h-[2px] bg-emerald-400/50 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-[scan_6s_ease-in-out_infinite]" />
+          {/* <div className="absolute top-0 left-0 w-full h-[2px] bg-emerald-400/50 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-[scan_6s_ease-in-out_infinite]" />
           <style dangerouslySetInnerHTML={{ __html: `
             @keyframes scan {
               0% { top: 0%; opacity: 0; }
@@ -294,7 +299,7 @@ export default function Hero() {
               100% { top: 100%; opacity: 0; }
             }
           `}} />
-        </div>
+        </div> */}
 
         {/* Top smaller text - Enters as soon as you start scrolling */}
         <div ref={topTextRef} className="flex flex-col gap-10 w-full max-w-2xl">
@@ -318,7 +323,7 @@ export default function Hero() {
         {/* Bottom larger text - Reaches the bottom of the screen at the end of the scroll */}
         <div ref={bottomTextRef} className="max-w-3xl lg:max-w-4xl xl:max-w-5xl">
           <p className="text-2xl md:text-3xl lg:text-4xl xl:text-[35px] leading-[1.2] text-[#e1e3de] font-serif tracking-wide text-balance">
-            At <span className="font-extrabold">OGV/NLLP</span>, we believe every environment deserves to come to life with precision and care. We turn what you're imagining into infrastructure and operations that resonate, creating ecosystems that both perform and inspire.
+            In a world where AI has made product building faster, cheaper and more democratic, <span className="font-extrabold">OGV/NLLP</span> helps founders, operators and organisations connect the parts that actually matter — tools, tech stacks, business models, capital pathways and go to market execution.
           </p>
         </div>
       </div>
