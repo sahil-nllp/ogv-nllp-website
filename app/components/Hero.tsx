@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Image from 'next/image';
 import Link from 'next/link';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -145,13 +144,15 @@ export default function Hero() {
           >
             <div className="relative w-full h-full overflow-hidden">
               <div className="absolute inset-0 w-full h-full">
-                <Image
-                  src="/assets/hero-ogv.jpg"
-                  alt="Healthcare infrastructure"
-                  fill
-                  className="object-cover object-center"
-                  priority
-                />
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover object-center"
+                >
+                  <source src="/assets/hero-vid.mp4" type="video/mp4" />
+                </video>
               </div>
             </div>
           </div>
