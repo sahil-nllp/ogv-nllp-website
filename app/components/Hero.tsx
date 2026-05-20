@@ -14,6 +14,7 @@ export default function Hero() {
   const textRef = useRef<HTMLHeadingElement>(null);
   const hospitalRef = useRef<HTMLDivElement>(null);
   const topTextRef = useRef<HTMLDivElement>(null);
+  const typewriterRef = useRef<HTMLParagraphElement>(null);
   const bottomTextRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
@@ -74,6 +75,28 @@ export default function Hero() {
           }
         }
       );
+
+      // Typewriter effect for the description paragraph
+      if (typewriterRef.current) {
+        const fullText = "We are digital plumbers for the age of AI, practical, lean and commercially minded, helping founders and organisations move from concept to prototype, from prototype to operation, and from operation to market.";
+        typewriterRef.current.textContent = '';
+        const obj = { count: 0 };
+        gsap.to(obj, {
+          count: fullText.length,
+          duration: fullText.length * 0.015,
+          ease: 'none',
+          onUpdate: () => {
+            if (typewriterRef.current) {
+              typewriterRef.current.textContent = fullText.slice(0, Math.round(obj.count));
+            }
+          },
+          scrollTrigger: {
+            trigger: typewriterRef.current,
+            start: 'top 85%',
+            toggleActions: 'play none none none',
+          }
+        });
+      }
 
       // Animate bottom large text when it enters the viewport
       gsap.fromTo(bottomTextRef.current,
@@ -210,17 +233,17 @@ export default function Hero() {
 
       {/* Main Huge Text Overlay - Scrolls Naturally */}
       {/* Positioned at the top of the 200vh container, so it leaves the screen as you scroll down */}
-      <div className="absolute top-[50vh] xl:top-[70vh] -translate-y-[40%] left-0 w-full pointer-events-none z-10 flex flex-col items-center overflow-visible">
-        <div className="w-full px-[4vw] flex justify-end mb-1">
-          <span className="font-playfair text-sm md:text-base lg:text-lg font-medium custom-metallic-text tracking-wide">
+      <div className="absolute top-[50vh] -translate-y-1/2 left-1/2 w-1/2 pointer-events-none z-10 overflow-visible px-[3vw]">
+        <h1 ref={textRef} className="select-none">
+          <span className="block font-playfair text-[5vw] leading-[1.1] tracking-[-0.04em] font-bold custom-metallic-text scale-y-110 md:scale-y-100">
             We plumb ideas into market ready ventures.
           </span>
-        </div>
-        <h1 ref={textRef} className="select-none flex justify-center w-full px-[4vw]">
+        </h1>
+        {/* <h1 ref={textRef} className="select-none flex justify-center w-full px-[4vw]">
           <span className="block font-playfair text-[19vw] leading-none tracking-[-0.04em] font-bold custom-metallic-text whitespace-nowrap scale-y-110 md:scale-y-100">
             OGV/NLLP
           </span>
-        </h1>
+        </h1> */}
       </div>
 
       {/* Scroll indicator - absolute positioned within the top 100vh */}
@@ -310,14 +333,7 @@ export default function Hero() {
             <div className="absolute w-2 h-2 bg-[#0c0d0c] border-[1.5px] border-[#e1e3de] rounded-full z-10" />
           </div>
 
-          <div className="flex gap-8 md:gap-16">
-            <span className="text-sm md:text-base lg:text-lg font-medium text-[#e1e3de] whitespace-nowrap pt-1">
-              Mack & Nilu
-            </span>
-            <p className="text-sm md:text-base lg:text-lg leading-[1.6] text-stone-400 max-w-sm md:max-w-md lg:max-w-xl text-balance">
-              We turn strategies into tangible operational ecosystems.
-            </p>
-          </div>
+          <p ref={typewriterRef} className="text-sm md:text-base lg:text-lg leading-[1.6] text-stone-400 max-w-sm md:max-w-md lg:max-w-xl" />
         </div>
 
         {/* Bottom larger text - Reaches the bottom of the screen at the end of the scroll */}
