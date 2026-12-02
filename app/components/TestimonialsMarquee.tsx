@@ -3,37 +3,33 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
-const testimonials = [
+// Verified outcomes shown as Field Reports cards
+const outcomes = [
   {
-    quote: "OGV/NLLP completely transformed our healthcare infrastructure. Their strategic planning led to unprecedented operational efficiency.",
-    author: "Dr. Sarah Chen",
-    role: "Chief Medical Officer",
-    company: "Global Health Initiative",
+    copy: "Bridged the metropolitan-regional divide by plumbing lean digital workflows and diagnostic infrastructure for regional healthcare providers—unlocking high-volume, sustainable care in underserved communities.",
+    tag: "Outcome 01 // Regional Health Impact",
+    domain: "Regional & Rural Healthcare",
   },
   {
-    quote: "OGV/NLLP didn't just design a facility; they created an environment that truly supports proactive patient care and scales effortlessly.",
-    author: "Marcus Vance",
-    role: "Director of Infrastructure",
-    company: "Vance Healthcare Systems",
+    copy: "Worked alongside venture leaders beyond engineering—structuring technical roadmaps, compliance architecture, and commercial submissions to successfully secure competitive federal and state grants and tenders.",
+    tag: "Outcome 02 // Grants & Tenders",
+    domain: "Government & Capital Pathways",
   },
   {
-    quote: "Their approach to healthcare consulting is years ahead of the industry standard. Flawless execution from planning to completion.",
-    author: "Elena Rostova",
-    role: "Lead Operations Director",
-    company: "Stark Medical Group",
+    copy: "Aligned core AI and proprietary software development with eligible experimental frameworks—enabling venture partners to capture substantial R&D tax offsets and reinvest non-dilutive capital into growth.",
+    tag: "Outcome 03 // R&D Tax Offsets",
+    domain: "Venture Finance & Runway",
   },
   {
-    quote: "The new facility design allowed us to manage patient flow and clinical integration at a volume we previously thought impossible.",
-    author: "James Holden",
-    role: "VP of Facility Planning",
-    company: "Tycho Regional Hospital",
+    copy: "Retired bloated, cookie-cutter SaaS stacks in favour of purpose-built, AI-native systems—eliminating recurring licence bloat while building defensible, proprietary IP from day one.",
+    tag: "Outcome 04 // SaaS Retirement",
+    domain: "Proprietary AI Infrastructure",
   },
   {
-    quote: "Masterful planning. Every strategic decision they made anticipated our future capacity needs before they became issues.",
-    author: "Aida Turing",
-    role: "Chief Operating Officer",
-    company: "Aether Health",
-  }
+    copy: "Replaced manual reconciliations and siloed reporting with MCP-enabled pay automation and real-time RVU intelligence—delivering audit-ready financial compliance and peer-benchmarked clarity.",
+    tag: "Outcome 05 // Automation & Analytics",
+    domain: "MCP & Clinical Intelligence",
+  },
 ];
 
 export default function TestimonialsMarquee() {
@@ -46,7 +42,7 @@ export default function TestimonialsMarquee() {
     const scrollerContent = Array.from(scrollerRef.current.children);
     scrollerContent.forEach((item) => {
       const duplicatedItem = item.cloneNode(true) as HTMLElement;
-      // Add aria-hidden to the clones so screen readers don't read the same quotes twice!
+      // Add aria-hidden to the clones so screen readers don't read the same cards twice
       duplicatedItem.setAttribute('aria-hidden', 'true');
       scrollerRef.current?.appendChild(duplicatedItem);
     });
@@ -71,14 +67,14 @@ export default function TestimonialsMarquee() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
            <div>
               <span className="font-mono text-xs tracking-[0.3em] uppercase opacity-50 text-[#e1e3de] mb-4 block">
-                 Partner Intelligence
+                 Verified Outcomes
               </span>
               <h2 className="font-serif text-4xl md:text-6xl text-[#e1e3de] tracking-tighter">
                  Field Reports.
               </h2>
            </div>
            <p className="text-sm text-[#e1e3de]/60 max-w-sm font-light">
-              Direct feedback from the architects and engineers operating our deployed ecosystems worldwide.
+              Measurable technical, regional, and capital outcomes delivered across our ventures—from proprietary AI builds to government tenders and R&D offsets.
            </p>
         </div>
       </div>
@@ -94,10 +90,10 @@ export default function TestimonialsMarquee() {
           ref={scrollerRef}
           className="flex w-max gap-8 md:gap-12 py-8 hover:[animation-play-state:paused] will-change-transform" // Optional: Pause on hover logic could go here, but GSAP is handling it now
         >
-          {testimonials.map((item, idx) => (
+          {outcomes.map((item, idx) => (
             <div 
               key={idx} 
-              className="relative flex flex-col justify-between w-[85vw] md:w-[600px] h-[350px] shrink-0 p-8 md:p-12 border border-[#e1e3de]/20 bg-[#e1e3de]/5 bg-gradient-to-br from-white/10 to-transparent rounded-3xl backdrop-blur-3xl shadow-[0_8px_32px_rgba(0,0,0,0.3)] group hover:bg-[#e1e3de]/10 transition-colors duration-500 overflow-hidden"
+              className="relative flex flex-col justify-between w-[85vw] md:w-[600px] min-h-[380px] md:h-[400px] shrink-0 p-8 md:p-12 border border-[#e1e3de]/20 bg-[#e1e3de]/5 bg-gradient-to-br from-white/10 to-transparent rounded-3xl backdrop-blur-3xl shadow-[0_8px_32px_rgba(0,0,0,0.3)] group hover:bg-[#e1e3de]/10 transition-colors duration-500 overflow-hidden"
             >
                {/* 
                  A cool technical detail: a subtle glowing grid background that appears when you hover over a card.
@@ -107,30 +103,27 @@ export default function TestimonialsMarquee() {
                {/* Heavy iOS specular highlight on the top edge */}
                <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
 
-               {/* Quote Section */}
+               {/* Outcome Copy, led by a monospace index and live status dot */}
                <div className="relative z-10 text-[#e1e3de]">
-                 <span className="text-4xl text-[#e1e3de]/20 font-serif leading-none absolute -top-4 -left-4">"</span>
-                 <p className="font-serif text-2xl md:text-3xl leading-relaxed tracking-tight opacity-90">
-                    {item.quote}
+                 <div className="flex items-center gap-3 mb-5">
+                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                   <span className="font-mono text-[10px] tracking-[0.3em] text-[#e1e3de]/40">
+                     {String(idx + 1).padStart(2, '0')}
+                   </span>
+                 </div>
+                 <p className="font-serif text-lg md:text-2xl leading-snug tracking-tight opacity-90">
+                    {item.copy}
                  </p>
                </div>
 
-               {/* Author Metadata Section */}
-               <div className="relative z-10 flex items-center justify-between mt-8 pt-8 border-t border-[#e1e3de]/10">
-                 <div>
-                    <p className="font-mono text-xs text-[#e1e3de] uppercase tracking-wider mb-1">
-                      {item.author}
-                    </p>
-                    <p className="text-[10px] text-[#e1e3de]/50 uppercase tracking-widest">
-                      {item.role}
-                    </p>
-                 </div>
-                 
-                 {/* A sleek, abstract ID badge/company indicator */}
-                 <div className="flex items-center gap-3 opacity-30">
-                    <span className="font-mono text-[10px] uppercase tracking-widest">{item.company}</span>
-                    <div className="w-8 h-[1px] bg-[#e1e3de]" />
-                 </div>
+               {/* Outcome Tag + Domain Metadata */}
+               <div className="relative z-10 mt-6 pt-6 border-t border-[#e1e3de]/10">
+                  <p className="font-mono text-[10px] md:text-xs text-[#e1e3de] uppercase tracking-wider mb-1">
+                    {item.tag}
+                  </p>
+                  <p className="font-mono text-[10px] text-[#e1e3de]/50 uppercase tracking-widest">
+                    {item.domain}
+                  </p>
                </div>
             </div>
           ))}

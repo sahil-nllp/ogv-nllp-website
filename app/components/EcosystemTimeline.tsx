@@ -9,9 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 const timelineSteps = [
   {
     id: "01",
-    phase: "Strategy",
-    title: "Strategic Blueprinting",
-    description: "Every infrastructure project begins as an initial concept. We map out clinical pathways, financial viability, and regulatory topography long before ground is broken.",
+    phase: "Architecture",
+    title: "Technical Architecture",
+    description: "Every venture begins as a hypothesis. We map the technical architecture, data flows and commercial model before a line of production code is written.",
     graphic: (
       <div className="relative w-full h-full flex items-center justify-center">
         {/* Mapping Grid */}
@@ -19,7 +19,7 @@ const timelineSteps = [
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#e1e3de_1px,transparent_1px),linear-gradient(to_bottom,#e1e3de_1px,transparent_1px)] bg-[size:16px_16px] opacity-20" />
         </div>
         
-        {/* Clinical Pathway Logic */}
+        {/* Architecture pathway logic */}
         <svg className="w-48 h-48 relative z-10">
           <path d="M 20,100 L 60,100 L 90,60 L 140,60" fill="none" stroke="#10b981" strokeWidth="1.5" className="animate-[draw-path_3s_ease-in-out_infinite]" strokeDasharray="200" strokeDashoffset="200" />
           <path d="M 60,100 L 90,140 L 140,140" fill="none" stroke="#e1e3de" strokeWidth="1" strokeDasharray="4 4" opacity="0.4" />
@@ -35,12 +35,12 @@ const timelineSteps = [
   },
   {
     id: "02",
-    phase: "Architecture",
-    title: "Digital & Physical Synthesis",
-    description: "The intersection of mortar and data. We design facilities that are organically bound to their technological lifelines.",
+    phase: "Integration",
+    title: "AI & MCP Integration",
+    description: "Proprietary AI workflows and MCP servers are plumbed into the venture's core, so models, tools and data talk to each other from day one.",
     graphic: (
       <div className="relative w-full h-full flex items-center justify-center">
-        {/* The "Building-Server" Hybrid */}
+        {/* The venture core with MCP data lines */}
         <div className="w-32 h-40 border-2 border-[#e1e3de]/20 relative flex flex-col justify-end p-2 bg-[#e1e3de]/5">
           {/* Internal 'Bandwidth' lines representing the tech backbone */}
           <div className="flex justify-between w-full h-full absolute top-0 left-0 px-4">
@@ -51,7 +51,7 @@ const timelineSteps = [
              ))}
           </div>
           <div className="relative z-10 w-full h-12 border-t border-[#e1e3de]/40 pt-1">
-             <div className="font-mono text-[7px] text-[#e1e3de]/60">STRUCTURAL_CORE_INTEGRATION</div>
+             <div className="font-mono text-[7px] text-[#e1e3de]/60">MCP_CORE_INTEGRATION</div>
           </div>
         </div>
         <style>{`
@@ -62,12 +62,12 @@ const timelineSteps = [
   },
   {
     id: "03",
-    phase: "Deployment",
-    title: "Active Deployment",
-    description: "The theoretical blueprint transitions into a pulsing, breathing medical environment under our direct oversight.",
+    phase: "Retirement",
+    title: "SaaS Retirement",
+    description: "Rigid, off-the-shelf SaaS is retired in favour of purpose-built, AI-native systems, eliminating recurring licence bloat and building defensible IP.",
     graphic: (
       <div className="relative w-full h-full flex items-center justify-center">
-        {/* Vital Sign Monitoring / System Health */}
+        {/* System health: bespoke stack live, legacy SaaS retired */}
         <div className="w-56 h-32 relative -translate-y-0">
           <svg viewBox="0 0 200 100" className="w-full h-full">
             <polyline
@@ -84,11 +84,11 @@ const timelineSteps = [
           <div className="absolute bottom-0 left-0 flex gap-4 w-full justify-center">
              <div className="flex items-center gap-1">
                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-               <span className="font-mono text-[8px] text-[#e1e3de]/40 uppercase">Live_Systems</span>
+               <span className="font-mono text-[8px] text-[#e1e3de]/40 uppercase">Bespoke_Live</span>
              </div>
              <div className="flex items-center gap-1">
                <div className="w-1.5 h-1.5 rounded-full bg-stone-700" />
-               <span className="font-mono text-[8px] text-[#e1e3de]/40 uppercase">Staging_Active</span>
+               <span className="font-mono text-[8px] text-[#e1e3de]/40 uppercase">SaaS_Retired</span>
              </div>
           </div>
         </div>
@@ -97,9 +97,9 @@ const timelineSteps = [
   },
   {
     id: "04",
-    phase: "Sustenance",
-    title: "Ongoing Operations",
-    description: "We ensure continuous compliance, scaling efficiency, and lifecycle management for the modern care institution.",
+    phase: "Compliance",
+    title: "Regulatory & Financial Compliance",
+    description: "Audit-ready financial controls, privacy and regulatory compliance are engineered into the stack rather than retrofitted at scale.",
     graphic: (
       <div className="relative w-full h-full flex items-center justify-center">
         {/* Recursive Loop / Scaling Nodes */}
@@ -123,7 +123,33 @@ const timelineSteps = [
              />
            ))}
         </div>
-        {/* <div className="absolute bottom-4 font-mono text-[8px] text-[#e1e3de]/30 uppercase tracking-[0.3em]">Lifecycle_Scale_Module</div> */}
+      </div>
+    )
+  },
+  {
+    id: "05",
+    phase: "Capital",
+    title: "Capital Readiness",
+    description: "Technical roadmaps are structured for grants, tenders and R&D tax offsets, so the venture is ready to draw on non-dilutive capital as it scales.",
+    graphic: (
+      <div className="relative w-full h-full flex items-center justify-center">
+        {/* Non-dilutive capital streams stacking into runway */}
+        <div className="relative w-48 h-40 flex items-end justify-between gap-3 border-b border-[#e1e3de]/20 pb-1">
+          {[
+            { h: 35, label: "Grants" },
+            { h: 55, label: "Tenders" },
+            { h: 80, label: "R&D" },
+            { h: 100, label: "Runway" },
+          ].map((bar, i) => (
+            <div key={bar.label} className="relative flex-1 h-full flex flex-col justify-end items-center">
+              <div
+                className={`w-full rounded-t-sm ${i === 3 ? "bg-emerald-500/70" : "bg-[#e1e3de]/15 border border-[#e1e3de]/20"}`}
+                style={{ height: `${bar.h}%` }}
+              />
+              <span className="absolute -bottom-5 font-mono text-[7px] text-[#e1e3de]/40 uppercase tracking-wider">{bar.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -176,12 +202,12 @@ export default function EcosystemTimeline() {
               <div className="w-12 h-[1px] bg-stone-700" />
             </div> */}
             <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-[#e1e3de] tracking-tight">
-              Project Lifecycle
+              Venture Lifecycle
             </h2>
           </div>
           
           <p className="max-w-md text-stone-400 text-sm md:text-base leading-relaxed text-balance">
-            Watch the progression from abstract strategy to breathing infrastructure. Our methodology ensures zero loss of fidelity between the blueprint and the build.
+            Watch the progression from hypothesis to a scaling venture. Our venture-plumbing methodology ensures nothing is lost between the roadmap and the build.
           </p>
         </div>
       </div>

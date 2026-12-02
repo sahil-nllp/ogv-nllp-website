@@ -26,8 +26,8 @@ export const projectsData: Project[] = [
             'Ticket logging system implementation'
         ],
         tools: ['AWS Cloud', 'Real-time video codecs', 'Logging systems'],
-        coverImage: 'https://images.unsplash.com/photo-1576091160550-2173ff9e5eb3?q=80&w=2668&auto=format&fit=crop', // Healthcare tech abstract
-        link: '/projects/coviu'
+        coverImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2670&auto=format&fit=crop', // Clinician on mobile (telehealth); previous image 404s
+        link: '/ventures/coviu'
     },
     {
         id: 'helfie',
@@ -45,7 +45,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['AI model development', 'Clinical data validation', 'Audio signal processing'],
         coverImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop', // Data / Tech / Nodes
-        link: '/projects/helfie'
+        link: '/ventures/helfie'
     },
     {
         id: 'phenix-health',
@@ -62,7 +62,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['AWS', '.NET', 'Twilio', 'Booking analytics dashboard'],
         coverImage: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2670&auto=format&fit=crop', // Dashboard / Analytics
-        link: '/projects/phenix-health'
+        link: '/ventures/phenix-health'
     },
     {
         id: 'hark-medical',
@@ -80,7 +80,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['Venture Strategy', 'Financial Modelling'],
         coverImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2426&auto=format&fit=crop', // Strategy / Finance
-        link: '/projects/hark-medical'
+        link: '/ventures/hark-medical'
     },
     {
         id: 'iscope-systems',
@@ -98,7 +98,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['PPG sensors', 'Audiometric sensors', 'SaaS platform engineering'],
         coverImage: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=2680&auto=format&fit=crop', // Lab / Tech
-        link: '/projects/iscope-systems'
+        link: '/ventures/iscope-systems'
     },
     {
         id: 'rogr',
@@ -115,7 +115,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['Google Cloud', 'GPS APIs', 'Android Native'],
         coverImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2668&auto=format&fit=crop', // Servers / Server room
-        link: '/projects/rogr'
+        link: '/ventures/rogr'
     },
     {
         id: 'meaxure-health',
@@ -132,7 +132,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['AI Models', 'Algorithm Development', 'Clinical Data'],
         coverImage: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=2680&auto=format&fit=crop', // Tech / Research
-        link: '/projects/meaxure-health'
+        link: '/ventures/meaxure-health'
     },
     {
         id: 'edfin',
@@ -148,7 +148,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['WordPress', 'Branding UI'],
         coverImage: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=2732&auto=format&fit=crop', // Education tech
-        link: '/projects/edfin'
+        link: '/ventures/edfin'
     },
     {
         id: 'signmo',
@@ -164,7 +164,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['WordPress', 'E-commerce', 'API Integrations'],
         coverImage: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=2670&auto=format&fit=crop', // Ecommerce / Store
-        link: '/projects/signmo'
+        link: '/ventures/signmo'
     },
     {
         id: 'efficiency-works',
@@ -181,7 +181,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['SaaS Development', 'Software Architecture'],
         coverImage: 'https://images.unsplash.com/photo-1507925922893-ce382b6c7a1c?q=80&w=2574&auto=format&fit=crop', // Desk / Work
-        link: '/projects/efficiency-works'
+        link: '/ventures/efficiency-works'
     },
     {
         id: 'canopy-plus',
@@ -196,7 +196,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['SaaS Engineering', 'Real-time Chat', 'Geospatial mapping'],
         coverImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2672&auto=format&fit=crop', // Top down map / Drone view
-        link: '/projects/canopy-plus'
+        link: '/ventures/canopy-plus'
     },
     {
         id: 'healthful',
@@ -212,7 +212,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['UX/UI Design', 'Animation', 'Illustration'],
         coverImage: 'https://images.unsplash.com/photo-1616469829941-c7200edec809?q=80&w=2670&auto=format&fit=crop', // Design / Art
-        link: '/projects/healthful'
+        link: '/ventures/healthful'
     },
     {
         id: 'nzimmr',
@@ -229,7 +229,7 @@ export const projectsData: Project[] = [
         ],
         tools: ['Research Commercialisation', 'Talent Acquisition'],
         coverImage: 'https://images.unsplash.com/photo-1587826315254-6dfebfce5a37?q=80&w=2670&auto=format&fit=crop', // Minerals / Science
-        link: '/projects/nzimmr'
+        link: '/ventures/nzimmr'
     },
     {
         id: 'quadsafe',
@@ -246,6 +246,6 @@ export const projectsData: Project[] = [
         ],
         tools: ['Android Native', 'Sensor Fusion', 'Web Portal'],
         coverImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2670&auto=format&fit=crop', // Tech / Microchip / Board
-        link: '/projects/quadsafe'
+        link: '/ventures/quadsafe'
     }
 ];

@@ -12,7 +12,6 @@ export default function Hero() {
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null); // This is now the outer wrapper
   const textRef = useRef<HTMLHeadingElement>(null);
-  const hospitalRef = useRef<HTMLDivElement>(null);
   const topTextRef = useRef<HTMLDivElement>(null);
   const typewriterRef = useRef<HTMLParagraphElement>(null);
   const bottomTextRef = useRef<HTMLDivElement>(null);
@@ -78,7 +77,7 @@ export default function Hero() {
 
       // Typewriter effect for the description paragraph
       if (typewriterRef.current) {
-        const fullText = "We are digital plumbers for the age of AI, practical, lean and commercially minded, helping founders and organisations move from concept to prototype, from prototype to operation, and from operation to market.";
+        const fullText = "Venture architecture should never rate-limit ambition. We are digital plumbers for the age of AI: practical, lean and commercially minded. OGV plumbs the end-to-end technical systems, proprietary AI workflows and commercial infrastructure a venture needs, from day one to scale.";
         typewriterRef.current.textContent = '';
         const obj = { count: 0 };
         gsap.to(obj, {
@@ -114,32 +113,6 @@ export default function Hero() {
         }
       );
 
-      // Animate the hospital drawing itself in line-by-line
-      if (hospitalRef.current) {
-        const structuralElements = gsap.utils.toArray(hospitalRef.current.querySelectorAll('.draw-anim'));
-        
-        // Initial state - hidden via clipping/scaling
-        // Expand the clipping region past the edges using negative insets so that
-        // absolutely positioned children (like the Helipad that sits at -top-4)
-        // are not permanently hidden by the parent's clip-path boundary when it finishes animating.
-        gsap.set(structuralElements, {
-          clipPath: 'inset(150% -50% -50% -50%)', 
-          opacity: 0
-        });
-        
-        gsap.to(structuralElements, {
-          clipPath: 'inset(-50% -50% -50% -50%)',
-          opacity: 1,
-          duration: 1.5,
-          stagger: 0.15, // Draw elements sequentially
-          ease: 'power2.inOut',
-          scrollTrigger: {
-            trigger: hospitalRef.current,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-          }
-        });
-      }
 
     }, containerRef);
 
@@ -239,11 +212,6 @@ export default function Hero() {
             We plumb ideas into market ready ventures.
           </span>
         </h1>
-        {/* <h1 ref={textRef} className="select-none flex justify-center w-full px-[4vw]">
-          <span className="block font-playfair text-[19vw] leading-none tracking-[-0.04em] font-bold custom-metallic-text whitespace-nowrap scale-y-110 md:scale-y-100">
-            OGV/NLLP
-          </span>
-        </h1> */}
       </div>
 
       {/* Scroll indicator - absolute positioned within the top 100vh */}
@@ -260,18 +228,6 @@ export default function Hero() {
         style={{ paddingTop: '110vh', justifyContent: 'space-between', paddingBottom: '10vh' }}
       >
         
-        {/* Hospital Building CSS Line Art at top right */}
-        {/* <div ref={hospitalRef} className="absolute top-[20vh] right-[8vw] z-0 opacity-20 hidden md:flex items-end justify-center w-64 h-64"> */}
-          
-          {/* Base structure - Left Wing */}
-          {/* <div className="draw-anim absolute bottom-0 left-[10%] w-[30%] h-[40%] border-t border-l border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
-            {[1, 2, 3].map(i => (
-              <div key={`left-win-${i}`} className="draw-anim w-full h-4 border border-[#e1e3de]/40 flex gap-1 p-0.5">
-                <div className="w-1/2 h-full bg-[#e1e3de]/10 animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
-                <div className="w-1/2 h-full bg-[#e1e3de]/10" />
-              </div>
-            ))}
-          </div> */}
 
           {/* Main Central Tower */}
           {/* <div className="draw-anim absolute bottom-0 left-[35%] w-[40%] h-[80%] border-t border-l border-r border-[#e1e3de] flex flex-col items-center justify-end pb-2 gap-2 z-10 bg-[#0c0d0c]"> */}
@@ -339,7 +295,7 @@ export default function Hero() {
         {/* Bottom larger text - Reaches the bottom of the screen at the end of the scroll */}
         <div ref={bottomTextRef} className="max-w-3xl lg:max-w-4xl xl:max-w-5xl">
           <p className="text-2xl md:text-3xl lg:text-4xl xl:text-[35px] leading-[1.2] text-[#e1e3de] font-serif tracking-wide text-balance">
-            In a world where AI has made product building faster, cheaper and more democratic, <span className="font-extrabold">OGV/NLLP</span> helps founders, operators and organisations connect the parts that actually matter — tools, tech stacks, business models, capital pathways and go to market execution.
+            In a world where AI has made product building faster, cheaper and more democratic, <span className="font-extrabold">OGV</span> helps founders, operators and organisations connect the parts that actually matter — tools, tech stacks, business models, capital pathways and go-to-market execution.
           </p>
         </div>
       </div>

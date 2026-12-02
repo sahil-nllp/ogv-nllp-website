@@ -193,7 +193,7 @@ function EraCard({ card }: { card: EraCard }) {
 // ─────────────────────────────────────────────
 const milestones = [
   { year: 'Year 01', dataPoint: 'HYPOTHESIS_FORMED_01', title: 'The Genesis Node',
-    description: 'OGV/NLLP was established with a singular hypothesis: the architecture of care dictates its efficacy.',
+    description: 'OGV was established with a singular hypothesis: the architecture of care dictates its efficacy.',
     top: 18, left: 75, align: 'left' },
   { year: 'Year 04', dataPoint: 'MODELS_INTEGRATED: 14', title: 'Systems Integration',
     description: 'As our footprint expanded, we recognised the need for true digital-physical synthesis.',

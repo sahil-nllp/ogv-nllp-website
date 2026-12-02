@@ -1,6 +1,6 @@
 # UI & Animation Memory
 
-This document serves as a reference catalog for all the custom UI elements and high-end animations implemented across the OGV/NLLP platform. It details the interaction types, GSAP timelines, and Tailwind CSS tricks used to achieve the premium feel.
+This document serves as a reference catalog for all the custom UI elements and high-end animations implemented across the OGV platform. It details the interaction types, GSAP timelines, and Tailwind CSS tricks used to achieve the premium feel.
 
 ---
 

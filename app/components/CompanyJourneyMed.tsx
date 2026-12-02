@@ -11,7 +11,7 @@ const milestones = [
     year: "Year 01",
     dataPoint: "HYPOTHESIS_FORMED_01",
     title: "The Genesis Node",
-    description: "OGV/NLLP was established with a singular hypothesis: the architecture of care dictates its efficacy.",
+    description: "OGV was established with a singular hypothesis: the architecture of care dictates its efficacy.",
     top: 18,
     left: 75,
     align: "left",

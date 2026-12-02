@@ -277,35 +277,35 @@ const milestones = [
   {
     year: "Year 01", dataPoint: "HYPOTHESIS_FORMED_01",
     title: "The Genesis Node",
-    description: "OGV/NLLP was established with a singular hypothesis: the architecture of care dictates its efficacy.",
+    description: "OGV was established on a singular hypothesis: venture architecture shouldn’t be a rate-limiter, but a structured, methodical foundation that drives speed and commercial efficacy.",
     top: 18, left: 75, align: "left",
     graphic: null
   },
   {
     year: "Year 04", dataPoint: "MODELS_INTEGRATED: 14",
     title: "Systems Integration",
-    description: "As our footprint expanded, we recognized the need for true digital-physical synthesis.",
+    description: "As our portfolio expanded, we realised the need for systems-level thinking to orchestrate every moving part of a venture.",
     top: 38, left: 25, align: "right",
     graphic: null
   },
   {
     year: "Year 07", dataPoint: "NODES_DEPLOYED: 42+",
     title: "Scale & Replication",
-    description: "The 'Operational Vanguard' methodology was perfected. What took years to design could now be deployed in months.",
+    description: "Our venture-plumbing methodology was perfected. What took years to design could now be deployed in months.",
     top: 58, left: 75, align: "left",
     graphic: null
   },
   {
-    year: "Year 10", dataPoint: "REGIONAL_ECOSYSTEMS: 05",
+    year: "Year 10", dataPoint: "HEALTH_ECOSYSTEMS: 05",
     title: "Ecosystem Mastery",
-    description: "We transitioned from building clinics to architecting entire regional health ecosystems.",
+    description: "Having proven our model across a multitude of ventures, we channelled our mastery into healthcare systems and connected digital health ecosystems.",
     top: 78, left: 25, align: "right",
     graphic: null
   },
   {
-    year: "Year 12", dataPoint: "STATUS: OPTIMIZING",
-    title: "Present Day",
-    description: "Over a decade of relentless optimization. Today, we engineer the environments where the future of care is actually possible.",
+    year: "Present Day", dataPoint: "STATUS: OPTIMISING",
+    title: "Optimising Our Plumbing Methodology",
+    description: "Continuously refining our AI-enabled venture-plumbing engine—connecting tools, stacks, capital pathways, and execution to take new ventures from concept to market faster than ever.",
     top: 95, left: 50, align: "center",
     graphic: null
   }

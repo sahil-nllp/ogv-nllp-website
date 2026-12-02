@@ -5,6 +5,7 @@ import SmoothScroll from "./components/SmoothScroll";
 import Header from "./components/Header";
 import { SmoothCursor } from "./components/ui/smooth-cursor";
 import ScrollProgressBar from "./components/ScrollProgressBar";
+import { siteConfig } from "./lib/site-config";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -13,8 +14,21 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "OGV / NLLP — Healthcare Consultancy",
-  description: "Strategic infrastructure development and operational advisory for modern healthcare ecosystems.",
+  metadataBase: new URL(siteConfig.siteUrl),
+  title: siteConfig.title,
+  description: siteConfig.description,
+  openGraph: {
+    title: siteConfig.title,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    locale: "en_AU",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+  },
 };
 
 export default function RootLayout({
@@ -23,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-AU">
       <body
         className={`${plusJakartaSans.variable} antialiased selection:bg-stone-800 selection:text-white`}
       >

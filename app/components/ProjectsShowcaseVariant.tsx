@@ -6,24 +6,32 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Featured ventures, in the locked order from the handoff brief.
+// TODO(owner): images are interim Unsplash picks; swap in authentic venture imagery when supplied.
 const projects = [
   {
-    title: "St. Jude Medical",
-    subtitle: "FACILITY DEVELOPMENT",
-    description: "A state-of-the-art healthcare facility designed for maximum patient care, operational efficiency, and clinical integration.",
-    image: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=2071&auto=format&fit=crop", 
+    title: "Embrace Healthcare Solutions",
+    subtitle: "DAY 1 TO SCALE",
+    description: "Plumbing the technical foundation of a regional NDIS and Aged Care provider from day one to scale—retiring rigid, off-the-shelf SaaS with bespoke, AI-native proprietary architecture.",
+    image: "https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=2670&auto=format&fit=crop",
   },
   {
-    title: "Metro Health Center",
-    subtitle: "OPERATIONAL STRATEGY",
-    description: "A centralized healthcare hub optimizing clinical workflows and patient management across the broader metropolitan area.",
-    image: "https://images.unsplash.com/photo-1481026469463-66327c86e544?q=80&w=1816&auto=format&fit=crop", 
+    title: "Carlisle Health",
+    subtitle: "FINANCIAL AUTOMATION & MCP INFRASTRUCTURE",
+    description: "Plumbing a bespoke Radiology Pay Automation Engine with MCP architecture—delivering high-efficiency, audit-ready financial compliance at scale.",
+    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2668&auto=format&fit=crop",
   },
   {
-    title: "Global Care Network",
-    subtitle: "INFRASTRUCTURE PLANNING",
-    description: "A comprehensive infrastructure planning project integrating multiple care facilities into a cohesive healthcare network.",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop", 
+    title: "Histopathology Labs",
+    subtitle: "DIGITAL SPECIMEN INFRASTRUCTURE",
+    description: "Deploying a state-of-the-art digital specimen viewing and end-to-end tracking system—delivering unbroken chain-of-custody visibility and high-precision diagnostic workflows.",
+    image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=2670&auto=format&fit=crop",
+  },
+  {
+    title: "Quantum Radiology",
+    subtitle: "CLINICAL ANALYTICS & RVU INTELLIGENCE",
+    description: "Plumbing centralised clinical intelligence dashboards—empowering radiologists and operations teams to monitor work RVUs in real time against individual baselines and de-identified peer benchmarks.",
+    image: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=2680&auto=format&fit=crop",
   },
 ];
 
@@ -161,8 +169,8 @@ export default function ProjectsShowcaseVariant() {
       
       {/* Background Section Title (Visible behind the small pill) */}
       <div className="absolute inset-0 flex flex-col items-center justify-start pointer-events-none text-[#0c0d0c] px-4 text-center pt-32">
-         <span className="font-mono text-xs tracking-[0.3em] uppercase opacity-50 mb-4">Selected Works</span>
-         <h2 className="font-serif text-5xl md:text-7xl font-medium tracking-tighter">Featured Projects</h2>
+         <span className="font-mono text-xs tracking-[0.3em] uppercase opacity-50 mb-4">Selected Ventures</span>
+         <h2 className="font-serif text-5xl md:text-7xl font-medium tracking-tighter">Featured Ventures</h2>
       </div>
 
       {/* 
@@ -184,7 +192,8 @@ export default function ProjectsShowcaseVariant() {
           {/* 100vw wide panels */}
           <div 
             ref={trackRef}
-            className="flex h-full w-[300vw] will-change-transform" // 100vw * 3 projects = 300vw
+            className="flex h-full will-change-transform"
+            style={{ width: `${projects.length * 100}vw` }} // one 100vw panel per venture
           >
             {projects.map((project, index) => (
               <div 
@@ -197,8 +206,8 @@ export default function ProjectsShowcaseVariant() {
                    style={{ backgroundImage: `url(${project.image})` }}
                  />
                  
-                 {/* Heavy Dark Overlay for text readability */}
-                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                 {/* Dark bottom-gradient overlay so the white title and body copy keep strong contrast */}
+                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
 
                  {/* The Project Details overlay */}
                  {/* This physically fades in *after* the box expands or slides over it */}
@@ -206,10 +215,10 @@ export default function ProjectsShowcaseVariant() {
                    ref={el => { contentRefs.current[index] = el; }}
                    className="relative z-10 w-full max-w-5xl flex flex-col items-start gap-4 mt-auto opacity-0 translate-y-12 will-change-transform"
                  >
-                    <span className="font-mono text-[10px] md:text-xs text-[#e1e3de] tracking-[0.4em] uppercase border border-white/20 rounded-full px-4 py-1.5 backdrop-blur-md bg-black/50">
-                       Project 0{index + 1} // {project.subtitle}
+                    <span className="max-w-full font-mono text-[9px] md:text-xs text-[#e1e3de] tracking-[0.25em] md:tracking-[0.4em] uppercase border border-white/20 rounded-full px-4 py-1.5 backdrop-blur-md bg-black/50">
+                       Venture 0{index + 1}{' // '}{project.subtitle}
                     </span>
-                    <h3 className="font-serif text-6xl md:text-8xl lg:text-9xl text-white tracking-tighter leading-none mb-2 drop-shadow-lg">
+                    <h3 className="font-serif text-5xl md:text-7xl lg:text-8xl text-white tracking-tighter leading-[0.95] mb-2 drop-shadow-lg">
                        {project.title}
                     </h3>
                     <p className="text-sm md:text-lg text-[#e1e3de]/80 max-w-2xl font-light leading-relaxed drop-shadow-md">

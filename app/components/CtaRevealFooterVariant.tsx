@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
+import { navLinks, siteConfig } from '../lib/site-config';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -111,21 +112,26 @@ export default function CtaRevealFooterVariant() {
           
           {/* Main Huge Center Text & Button (Grouped) */}
           <div ref={centerTextRef} className="absolute flex flex-col items-center justify-center gap-12 w-full px-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-            <h2 className="font-serif text-5xl md:text-7xl lg:text-[7.5rem] font-light tracking-tight leading-[1.1] text-center whitespace-nowrap pointer-events-none">
-               <span className="italic opacity-90">Architecting</span> <br />
-               the future <br />
+            <h2 className="font-serif text-[2.6rem] sm:text-5xl md:text-7xl lg:text-[7.5rem] font-light tracking-tight leading-[1.1] text-center whitespace-nowrap pointer-events-none">
+               <span className="italic opacity-90">Plumbing</span> <br />
+               AI infrastructure <br />
                <span className="italic opacity-90">at scale.</span>
             </h2>
             
-             <Link href="/contact" className="flex items-center gap-4 px-6 py-3 border border-[#0c0d0c]/30 rounded-full text-[10px] md:text-xs uppercase tracking-[0.2em] hover:bg-[#0c0d0c] hover:text-[#e1e3de] transition-all duration-500 pointer-events-auto mt-4">
+             <a
+               href={siteConfig.whatsappUrl}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="flex items-center gap-4 px-6 py-3 border border-[#0c0d0c]/30 rounded-full text-[10px] md:text-xs uppercase tracking-[0.2em] hover:bg-[#0c0d0c] hover:text-[#e1e3de] transition-all duration-500 pointer-events-auto mt-4"
+             >
                 Write to us, we reply quickly <span className="text-lg leading-none">→</span>
-             </Link>
+             </a>
           </div>
 
           {/* The Splitting Text */}
           <div className="absolute flex items-center justify-center gap-2 md:gap-4 font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] w-full text-[#0c0d0c]/70">
-            <span ref={leftTextRef} className="will-change-transform whitespace-nowrap">BEYOND THE CONSTRUCT</span>
-            <span ref={rightTextRef} className="will-change-transform whitespace-nowrap">TOWARDS THE IMPOSSIBLE</span>
+            <span ref={leftTextRef} className="will-change-transform whitespace-nowrap">BEYOND THE HYPE</span>
+            <span ref={rightTextRef} className="will-change-transform whitespace-nowrap">BUILT FOR MARKET</span>
           </div>
           
         </div>
@@ -140,33 +146,33 @@ export default function CtaRevealFooterVariant() {
            {/* Top Grid Area */}
            <div className="relative z-10 w-full px-8 md:px-16 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-4 text-[#e1e3de]">
               
-              {/* Let's Talk Section */}
-              <div className="md:col-span-6 flex flex-col items-start justify-start">
-                 <p className="font-serif text-5xl md:text-7xl mb-6 tracking-tighter">
-                   <span className="italic font-light opacity-90">Let's</span> talk.
-                 </p>
-                 <a href="mailto:hello@ogvnllp.com" className="text-xs md:text-sm tracking-widest uppercase border-b border-[#e1e3de]/30 pb-1 hover:border-[#e1e3de] transition-colors">
-                   hello@ogvnllp.com
+              {/* Let's Talk Section: opens OGV's WhatsApp chat */}
+              <div className="md:col-span-8 flex flex-col items-start justify-start">
+                 <a
+                   href={siteConfig.whatsappUrl}
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   className="group font-serif text-5xl md:text-7xl mb-6 tracking-tighter inline-flex items-baseline gap-4 transition-opacity duration-500 hover:opacity-100 opacity-90"
+                 >
+                   <span>
+                     <span className="italic font-light opacity-90 pr-[0.12em]">Let&apos;s</span>{' '}
+                     <span className="bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat bg-left-bottom bg-[length:0%_2px] group-hover:bg-[length:100%_2px] transition-[background-size] duration-500 ease-out pb-1">talk.</span>
+                   </span>
+                   <span className="text-2xl md:text-4xl -rotate-45 transition-transform duration-500 group-hover:rotate-0 group-hover:translate-x-1">→</span>
                  </a>
-              </div>
-              
-              {/* Socials Column */}
-              <div className="md:col-span-3 flex flex-col gap-4 font-mono text-[10px] md:text-xs uppercase tracking-widest text-[#e1e3de]/50">
-                 <h4 className="text-[#e1e3de] mb-4 tracking-[0.3em] font-bold opacity-100">Socials</h4>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Instagram</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">X (Twitter)</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">LinkedIn</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">YouTube</a>
+                 <a href={`mailto:${siteConfig.contactEmail}`} className="text-xs md:text-sm tracking-widest uppercase border-b border-[#e1e3de]/30 pb-1 hover:border-[#e1e3de] transition-colors">
+                   {siteConfig.contactEmail}
+                 </a>
               </div>
 
               {/* Company Column */}
-              <div className="md:col-span-3 flex flex-col gap-4 font-mono text-[10px] md:text-xs uppercase tracking-widest text-[#e1e3de]/50">
+              <div className="md:col-span-4 md:justify-self-end flex flex-col gap-4 font-mono text-[10px] md:text-xs uppercase tracking-widest text-[#e1e3de]/50">
                  <h4 className="text-[#e1e3de] mb-4 tracking-[0.3em] font-bold opacity-100">Company</h4>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Expertise</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Projects</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Studio</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Insights</a>
-                 <a href="#" className="hover:text-[#e1e3de] transition-colors">Careers</a>
+                 {navLinks.map((link) => (
+                   <Link key={link.href} href={link.href} className="hover:text-[#e1e3de] transition-colors">
+                     {link.label}
+                   </Link>
+                 ))}
               </div>
            </div>
 
@@ -176,13 +182,13 @@ export default function CtaRevealFooterVariant() {
                 className="font-extrabold text-[#e1e3de] opacity-[0.03] whitespace-nowrap leading-[0.75]"
                 style={{ fontSize: "19vw", letterSpacing: "-0.02em" }}
               >
-                 OGV/NLLP
+                 OGV
               </h1>
            </div>
 
            {/* Bottom Legal Bar */}
            <div className="relative z-10 w-full px-8 md:px-16 flex flex-col md:flex-row justify-between items-center gap-4 text-[#e1e3de]/40 font-mono text-[9px] uppercase tracking-widest pt-8 mt-auto border-t border-[#e1e3de]/10">
-              <p>© {new Date().getFullYear()} OGV NLLP. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} OGV. All rights reserved.</p>
               <div className="flex gap-8">
                  <a href="#" className="hover:text-[#e1e3de] transition-colors">Privacy Policy</a>
                  <a href="#" className="hover:text-[#e1e3de] transition-colors">Terms of Service</a>

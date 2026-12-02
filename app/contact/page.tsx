@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import Footer from '../components/Footer';
+import { siteConfig } from '../lib/site-config';
 
 export default function ContactPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -57,15 +58,15 @@ export default function ContactPage() {
             </h1>
             
             <p className="text-lg text-[#e1e3de]/60 font-light leading-relaxed mb-16">
-              Start a conversation about healthcare infrastructure, operational strategy, or facility development. 
+              Start a conversation about venture plumbing, proprietary AI infrastructure, or non-dilutive capital pathways. 
             </p>
 
             {/* Telemetry Data Blocks */}
             <div className="flex flex-col gap-6 border-l border-[#e1e3de]/10 pl-6">
                <div>
                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e1e3de]/40 mb-1">Direct Comms</p>
-                 <a href="mailto:comms@ogv-nllp.com" className="text-lg tracking-wide hover:text-white transition-colors duration-300">
-                   comms@ogv-nllp.com
+                 <a href={`mailto:${siteConfig.contactEmail}`} className="text-lg tracking-wide hover:text-white transition-colors duration-300">
+                   {siteConfig.contactEmail}
                  </a>
                </div>
                <div>

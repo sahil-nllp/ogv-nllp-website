@@ -21,7 +21,7 @@ interface MapNode {
   metricValue: string;
 }
 
-// OGV NLLP "HQ" - Central Hub
+// OGV "HQ" - Central Hub
 const HQ_COORDINATES: [number, number] = [151.2093, -33.8688]; // Sydney
 
 const nodes: MapNode[] = [

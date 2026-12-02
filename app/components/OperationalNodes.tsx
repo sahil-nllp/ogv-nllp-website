@@ -9,8 +9,8 @@ gsap.registerPlugin(ScrollTrigger);
 const nodes = [
   {
     id: "01",
-    title: "Strategic Advisory",
-    description: "Aligning vision with executable frameworks. We evaluate market feasibility, regulatory landscapes, and financial viability to lay the groundwork for sustainable healthcare ecosystems.",
+    title: "Venture Architecture",
+    description: "Aligning vision with executable technical frameworks. We assess market feasibility, regulatory landscapes and commercial viability, then design the systems architecture a venture needs to scale.",
     size: "col-span-1 md:col-span-2 row-span-1 min-h-[300px] md:min-h-[350px]",
     icon: (
       <div className="w-8 h-8 relative flex items-center justify-center">
@@ -21,7 +21,7 @@ const nodes = [
     ),
     ambientGraphic: (
       <div className="absolute top-1/2 right-12 -translate-y-1/2 w-64 h-48 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-700 pointer-events-none hidden md:block">
-        {/* Abstract Topographic/Framework Blueprint */}
+        {/* Abstract framework diagram */}
         <div className="absolute inset-0 border border-[#e1e3de] rounded-xl" />
         <div className="absolute top-8 left-0 w-full h-[1px] bg-[#e1e3de]" />
         <div className="absolute bottom-12 left-0 w-full h-[1px] bg-[#e1e3de]" />
@@ -40,8 +40,8 @@ const nodes = [
   },
   {
     id: "02",
-    title: "Infrastructure Development",
-    description: "From blank blueprints to fully operational physical and digital medical environments.",
+    title: "AI & MCP Integration",
+    description: "Proprietary AI workflows and MCP infrastructure, plumbed into the core of the product rather than bolted on.",
     size: "col-span-1 md:col-span-1 row-span-1 min-h-[300px] md:min-h-[350px]",
     icon: (
       <div className="w-8 h-8 border border-[#e1e3de]/40 flex flex-col justify-between p-1">
@@ -53,8 +53,8 @@ const nodes = [
   },
   {
     id: "03",
-    title: "Operational Integration",
-    description: "Embedding precision workflows and scalable technology stacks into the facility's DNA.",
+    title: "SaaS Retirement",
+    description: "Replacing rigid, off-the-shelf SaaS with purpose-built, AI-native systems that build defensible IP and cut licence bloat.",
     size: "col-span-1 md:col-span-1 row-span-1 min-h-[300px] md:min-h-[350px]",
     icon: (
       <div className="w-8 h-8 relative">
@@ -66,8 +66,8 @@ const nodes = [
   },
   {
     id: "04",
-    title: "Project Delivery",
-    description: "Going live. We manage the delicate transition from construction and staging to active patient care, ensuring zero downtime and immediate regulatory compliance.",
+    title: "Compliance & Capital Readiness",
+    description: "Regulatory and financial compliance engineered in from day one, with roadmaps structured for grants, tenders and R&D tax offsets, so every venture is ready for non-dilutive capital.",
     size: "col-span-1 md:col-span-2 row-span-1 min-h-[300px] md:min-h-[350px]",
     icon: (
       <div className="flex gap-1 h-8 items-end">
@@ -163,7 +163,7 @@ export default function OperationalNodes() {
           </div>
           
           <p className="max-w-md text-stone-400 text-sm md:text-base leading-relaxed text-balance">
-            We don't just draft blueprints; we build the facility. Our core competencies span the entire lifecycle of healthcare infrastructure development.
+            We don&apos;t just draft roadmaps; we plumb the systems. Our core capabilities span the entire lifecycle of venture infrastructure, from technical architecture to capital readiness.
           </p>
         </div>
 

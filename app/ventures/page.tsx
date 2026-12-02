@@ -138,7 +138,7 @@ export default function MagazinePortfolio() {
                    Deployed <br/> <span className="italic font-light text-[#e1e3de]/70">Ventures.</span>
                  </h1>
                  <p className="text-sm md:text-base text-[#e1e3de]/50 font-light max-w-sm">
-                   A portfolio of products, telehealth platforms, and deep-tech scaling partnerships.
+                   A portfolio of proprietary AI systems, connected health ecosystems, and venture-plumbing partnerships.
                  </p>
                </div>
                

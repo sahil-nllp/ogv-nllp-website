@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-// import Link from 'next/link';
+import Link from 'next/link';
+import { navLinks } from '../lib/site-config';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -91,7 +92,7 @@ export default function Footer() {
              <div>
                <h3 className="font-serif text-2xl text-[#e1e3de] mb-4">Stay updated.</h3>
                <p className="text-sm text-[#e1e3de]/50 max-w-sm mb-12 font-light">
-                 Receive updates on healthcare infrastructure strategy and global facility deployments.
+                 Receive dispatches on venture plumbing, proprietary AI infrastructure and non-dilutive capital pathways.
                </p>
                
                <div ref={formRef} className="relative max-w-md flex items-center group">
@@ -130,26 +131,21 @@ export default function Footer() {
 
           {/* Column 3: Navigation / Legal */}
           <div className="flex flex-col gap-12 justify-between">
-             <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-4">
-                  <a href="#expertise" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">Expertise</a>
-                  <a href="#projects" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">Projects</a>
-                  <a href="#studio" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">Studio</a>
-                </div>
-                <div className="flex flex-col gap-4">
-                  <a href="https://twitter.com" target="_blank" rel="noreferrer" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">Twitter (X)</a>
-                  <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">LinkedIn</a>
-                  <a href="https://github.com" target="_blank" rel="noreferrer" className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">GitHub</a>
-                </div>
+             <div className="flex flex-col gap-4">
+                {navLinks.map((link) => (
+                  <Link key={link.href} href={link.href} className="font-mono text-[10px] text-[#e1e3de]/70 hover:text-[#e1e3de] uppercase tracking-[0.2em] transition-colors">
+                    {link.label}
+                  </Link>
+                ))}
              </div>
              
              {/* Copyright */}
              <div className="flex justify-between items-end border-t border-[#e1e3de]/10 pt-4 mt-8 md:mt-0">
                <span className="font-mono text-[10px] text-[#e1e3de]/30 tracking-widest uppercase">
-                 © 2026 OGV/NLLP
+                 © 2026 OGV
                </span>
                <span className="font-mono text-[10px] text-[#e1e3de]/30 tracking-widest uppercase text-right">
-                 Healthcare Infrastructure<br className="md:hidden" /> & Operations
+                 Venture Plumbing<br className="md:hidden" /> & Digital Infrastructure
                </span>
              </div>
           </div>
