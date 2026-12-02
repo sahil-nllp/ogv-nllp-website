@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import OperationalNodes from '../components/OperationalNodes';
-import EcosystemTimeline from '../components/EcosystemTimeline';
+import LifecycleNumerals from '../components/lifecycle/LifecycleNumerals';
 import Footer from '../components/Footer';
 import { siteConfig } from '../lib/site-config';
 
@@ -76,7 +76,7 @@ export default function ExpertisePage() {
       <OperationalNodes />
 
       {/* Venture Plumbing Lifecycle */}
-      <EcosystemTimeline />
+      <LifecycleNumerals />
 
       {/* AI / MCP Infrastructure */}
       <section className="relative w-full px-[4vw] py-24 md:py-32 border-t border-stone-800">

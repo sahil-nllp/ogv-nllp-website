@@ -7,14 +7,23 @@ import Link from 'next/link';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// About paragraph, split into words for the scroll-driven reveal.
+// Segments marked bold render in extra-bold (the OGV name).
+const aboutSegments: { text: string; bold?: boolean }[] = [
+  { text: 'Venture architecture should never rate-limit ambition. In a world where AI has made product building faster, cheaper and more democratic,' },
+  { text: 'OGV', bold: true },
+  { text: 'helps founders, operators and organisations connect the parts that actually matter — tools, tech stacks, business models, capital pathways and go-to-market execution — plumbing the technical systems, proprietary AI workflows and commercial infrastructure a venture needs, from day one to scale.' },
+];
+const aboutWords = aboutSegments.flatMap((seg) =>
+  seg.text.split(' ').map((word) => ({ word, bold: !!seg.bold }))
+);
+
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null); // This is now the outer wrapper
   const textRef = useRef<HTMLHeadingElement>(null);
-  const topTextRef = useRef<HTMLDivElement>(null);
-  const typewriterRef = useRef<HTMLParagraphElement>(null);
-  const bottomTextRef = useRef<HTMLDivElement>(null);
+  const aboutTextRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,60 +68,43 @@ export default function Hero() {
         }
       );
 
-      // Scrubbed scroll animation - text physically slides in from the right based on scroll depth
-      gsap.fromTo(topTextRef.current,
-        { opacity: 0, x: 200 },
+      // The about paragraph drifts in from the right as it enters the screen
+      gsap.fromTo(aboutTextRef.current,
+        { opacity: 0, x: 80 },
         {
           opacity: 1,
           x: 0,
           ease: 'power1.out',
           scrollTrigger: {
-            trigger: topTextRef.current,
-            start: 'top 95%', // Starts sliding as soon as it enters the bottom of the screen
-            end: 'top 50%',   // Finishes sliding perfectly into place when it hits the middle of the screen
-            scrub: 1,         // Binds the animation exactly to the scrollbar movement (with 1s smoothing)
+            trigger: aboutTextRef.current,
+            start: 'top 100%',
+            end: 'top 70%',
+            scrub: 1,
           }
         }
       );
 
-      // Typewriter effect for the description paragraph
-      if (typewriterRef.current) {
-        const fullText = "Venture architecture should never rate-limit ambition. We are digital plumbers for the age of AI: practical, lean and commercially minded. OGV plumbs the end-to-end technical systems, proprietary AI workflows and commercial infrastructure a venture needs, from day one to scale.";
-        typewriterRef.current.textContent = '';
-        const obj = { count: 0 };
-        gsap.to(obj, {
-          count: fullText.length,
-          duration: fullText.length * 0.015,
-          ease: 'none',
-          onUpdate: () => {
-            if (typewriterRef.current) {
-              typewriterRef.current.textContent = fullText.slice(0, Math.round(obj.count));
+      // Scroll-driven "load" reveal: each word brightens from dim to full in reading order,
+      // tied to scroll position so the text fills in as you scroll and un-fills on the way back
+      const words = aboutTextRef.current?.querySelectorAll('.about-word');
+      if (words && words.length) {
+        gsap.fromTo(words,
+          { opacity: 0.12, y: 6, filter: 'blur(3px)' },
+          {
+            opacity: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            ease: 'none',
+            stagger: 0.12,
+            scrollTrigger: {
+              trigger: aboutTextRef.current,
+              start: 'top 85%',    // begins as the paragraph rises into view
+              end: 'bottom 90%',   // fully lit by the time the hero finishes scrolling
+              scrub: 0.6,
             }
-          },
-          scrollTrigger: {
-            trigger: typewriterRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none none',
           }
-        });
+        );
       }
-
-      // Animate bottom large text when it enters the viewport
-      gsap.fromTo(bottomTextRef.current,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: bottomTextRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          }
-        }
-      );
-
 
     }, containerRef);
 
@@ -222,80 +214,20 @@ export default function Hero() {
         </span>
       </div>
 
-      {/* Right Column "About Context" - Scrolls naturally from the bottom half */}
-      <div 
-        className="absolute top-0 right-0 w-full md:w-1/2 h-[200vh] flex flex-col z-10 pointer-events-auto px-[6vw] md:pl-[4vw] md:pr-[8vw]"
-        style={{ paddingTop: '110vh', justifyContent: 'space-between', paddingBottom: '10vh' }}
+      {/* Right Column "About Context" - one paragraph centred in the second viewport (100vh to 200vh) */}
+      <div
+        className="absolute top-0 right-0 w-full md:w-1/2 h-[200vh] flex flex-col justify-center z-10 pointer-events-auto px-[6vw] md:pl-[4vw] md:pr-[8vw]"
+        style={{ paddingTop: '100vh' }}
       >
-        
-
-          {/* Main Central Tower */}
-          {/* <div className="draw-anim absolute bottom-0 left-[35%] w-[40%] h-[80%] border-t border-l border-r border-[#e1e3de] flex flex-col items-center justify-end pb-2 gap-2 z-10 bg-[#0c0d0c]"> */}
-            {/* Helipad / Roof structure - Moved down slightly to not rely entirely on negative top */}
-            {/* <div className="draw-anim absolute top-0 -translate-y-[120%] w-[110%] h-5 border border-[#e1e3de] flex items-center justify-center bg-[#0c0d0c]">
-              <span className="draw-anim text-[10px] font-mono text-[#e1e3de] leading-none select-none">H</span>
-            </div> */}
-            
-            {/* Tower Windows */}
-            {/* {[1, 2, 3, 4, 5, 6].map(i => (
-              <div key={`tower-win-${i}`} className="draw-anim w-[80%] h-4 flex gap-1">
-                <div className="w-1/3 h-full border border-[#e1e3de]/30" />
-                <div className="w-1/3 h-full border border-[#e1e3de]/30 bg-[#e1e3de]/20" />
-                <div className="w-1/3 h-full border border-[#e1e3de]/30" />
-              </div>
-            ))} */}
-
-            {/* Entrance Canopy */}
-            {/* <div className="draw-anim w-[120%] h-6 border-t border-[#e1e3de] mt-2 relative"> */}
-              {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[1px] bg-[#e1e3de] shadow-[0_4px_12px_rgba(225,227,222,0.8)]" /> */}
-              {/* Medical Cross above entrance - completely revamped container */}
-              {/* <div className="draw-anim absolute top-[-12px] left-1/2 -translate-x-1/2 w-3 h-3 bg-transparent z-20"> */}
-                {/* Horizontal line */}
-                {/* <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-[1.5px] bg-[#e1e3de]" /> */}
-                {/* Vertical line */}
-                {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 h-full w-[1.5px] bg-[#e1e3de]" />
-              </div>
-            </div>
-          </div> */}
-
-          {/* Base structure - Right Wing */}
-          {/* <div className="draw-anim absolute bottom-0 right-[5%] w-[25%] h-[55%] border-t border-r border-[#e1e3de] flex flex-col justify-end p-2 gap-2">
-            {[1, 2, 3, 4].map(i => (
-              <div key={`right-win-${i}`} className="draw-anim w-full h-3 border border-[#e1e3de]/40 flex gap-0.5" />
+        <div ref={aboutTextRef} className="max-w-3xl lg:max-w-4xl xl:max-w-5xl">
+          {/* Font scales with both viewport width and height so the whole paragraph always fits the column */}
+          <p className="text-2xl md:text-[length:clamp(1.25rem,min(2.6vw,4.2vh),2.75rem)] leading-[1.25] text-[#e1e3de] font-serif tracking-wide text-pretty">
+            {aboutWords.map(({ word, bold }, i) => (
+              <span key={i}>
+                <span className={`about-word inline-block will-change-[opacity,transform]${bold ? ' font-extrabold' : ''}`}>{word}</span>
+                {i < aboutWords.length - 1 ? ' ' : ''}
+              </span>
             ))}
-          </div> */}
-
-          {/* Ground Line */}
-          {/* <div className="draw-anim absolute bottom-0 left-0 w-full h-[1px] bg-[#e1e3de]" /> */}
-
-          {/* Decorative scanner line */}
-          {/* <div className="absolute top-0 left-0 w-full h-[2px] bg-emerald-400/50 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-[scan_6s_ease-in-out_infinite]" />
-          <style dangerouslySetInnerHTML={{ __html: `
-            @keyframes scan {
-              0% { top: 0%; opacity: 0; }
-              10% { opacity: 1; }
-              90% { opacity: 1; }
-              100% { top: 100%; opacity: 0; }
-            }
-          `}} />
-        </div> */}
-
-        {/* Top smaller text - Enters as soon as you start scrolling */}
-        <div ref={topTextRef} className="flex flex-col gap-10 w-full max-w-2xl">
-          {/* Abstract Healthcare Cross Symbol */}
-          <div className="w-10 h-10 relative flex items-center justify-center opacity-70 animate-[spin_10s_linear_infinite]">
-            <div className="absolute w-full h-[1.5px] bg-[#e1e3de] rounded-full" />
-            <div className="absolute h-full w-[1.5px] bg-[#e1e3de] rounded-full" />
-            <div className="absolute w-2 h-2 bg-[#0c0d0c] border-[1.5px] border-[#e1e3de] rounded-full z-10" />
-          </div>
-
-          <p ref={typewriterRef} className="text-sm md:text-base lg:text-lg leading-[1.6] text-stone-400 max-w-sm md:max-w-md lg:max-w-xl" />
-        </div>
-
-        {/* Bottom larger text - Reaches the bottom of the screen at the end of the scroll */}
-        <div ref={bottomTextRef} className="max-w-3xl lg:max-w-4xl xl:max-w-5xl">
-          <p className="text-2xl md:text-3xl lg:text-4xl xl:text-[35px] leading-[1.2] text-[#e1e3de] font-serif tracking-wide text-balance">
-            In a world where AI has made product building faster, cheaper and more democratic, <span className="font-extrabold">OGV</span> helps founders, operators and organisations connect the parts that actually matter — tools, tech stacks, business models, capital pathways and go-to-market execution.
           </p>
         </div>
       </div>

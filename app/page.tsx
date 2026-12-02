@@ -1,6 +1,6 @@
 import Hero from "./components/Hero";
 import OperationalNodes from "./components/OperationalNodes";
-import EcosystemTimeline from "./components/EcosystemTimeline";
+import LifecycleNumerals from "./components/lifecycle/LifecycleNumerals";
 import CompanyJourney from "./components/CompanyJourney";
 import ProjectsShowcaseVariant from "./components/ProjectsShowcaseVariant";
 import GlobalImpactMap from "./components/GlobalImpactMap";
@@ -13,7 +13,7 @@ export default function Home() {
     <main className="relative bg-[#0c0d0c]">
       <Hero />
       <OperationalNodes />
-      <EcosystemTimeline />
+      <LifecycleNumerals />
       <CompanyJourney  />
       <ProjectsShowcaseVariant />
       <GlobalImpactMap />
