@@ -24,10 +24,18 @@ type FloraItem = {
   windDelay: number;     // CSS animation delay (negative = staggered)
 };
 
-// Deterministic seeded RNG
+// Deterministic seeded RNG.
+// Math.sin can differ in its last bits between Node (SSR) and the browser,
+// and *10000 amplifies that, so round to 6 decimals to get identical values
+// on both sides and avoid hydration mismatches.
 function seededRandom(seed: number) {
   const x = Math.sin(seed + 1) * 10000;
-  return x - Math.floor(x);
+  return round(x - Math.floor(x), 6);
+}
+
+function round(value: number, decimals: number) {
+  const f = 10 ** decimals;
+  return Math.round(value * f) / f;
 }
 
 // The S-curve road passes through roughly these X points at each Y:
@@ -102,18 +110,20 @@ function generateFlora(count: number): FloraItem[] {
     const colorArr = type === 'flower' ? FLOWER_COLORS : type === 'tallgrass' ? TALLGRASS_COLORS : GRASS_COLORS;
     const colorIdx = Math.floor(r(9) * colorArr.length);
 
+    // Rounded so the inline styles React renders match the browser's
+    // normalized CSS values during hydration.
     items.push({
       id: items.length,
       type,
-      top: yPct,
-      left: Math.max(1, Math.min(99, left)),
+      top: round(yPct, 3),
+      left: round(Math.max(1, Math.min(99, left)), 3),
       yPct: yPct / 100,
-      size: 0.4 + r(10) * 1.5,
+      size: round(0.4 + r(10) * 1.5, 3),
       color: colorArr[colorIdx],
-      rotation: (r(11) - 0.5) * 44,
+      rotation: round((r(11) - 0.5) * 44, 3),
       delay: r(12) * 0.25,
-      windDuration: 2.2 + r(13) * 2.0,
-      windDelay: -(r(14) * 4.0),
+      windDuration: round(2.2 + r(13) * 2.0, 3),
+      windDelay: round(-(r(14) * 4.0), 3),
     });
   }
   return items;
@@ -246,8 +256,9 @@ function Flower({ color, size }: { color: string; size: number }) {
       <line x1={0} y1={stemH + r} x2={0} y2={r} stroke={GRASS_COLORS[1]} strokeWidth={size * 1.2} strokeLinecap="round" />
       {[0, 72, 144, 216, 288].map((deg, i) => {
         const rad = (deg * Math.PI) / 180;
-        const px = Math.cos(rad) * r * 1.5;
-        const py = Math.sin(rad) * r * 1.5;
+        // Rounded: Math.cos/sin may differ in the last bits between server and client.
+        const px = round(Math.cos(rad) * r * 1.5, 3);
+        const py = round(Math.sin(rad) * r * 1.5, 3);
         return <ellipse key={i} cx={px} cy={py} rx={r * 0.75} ry={r * 0.5}
           fill={color} opacity={0.9}
           transform={`rotate(${deg}, ${px}, ${py})`}

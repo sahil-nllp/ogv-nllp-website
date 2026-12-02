@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ComposableMap, Geographies, Geography, Marker, Line, Sphere } from 'react-simple-maps';
@@ -30,15 +30,21 @@ const nodes: MapNode[] = [
   { id: "uk", city: "London", country: "UK", coordinates: [-0.1276, 51.5072], metricTitle: "Redundancy", metricValue: "Tier IV" }
 ];
 
+const subscribeNoop = () => () => {};
+
 export default function GlobalImpactMap() {
   const sectionRef = useRef<HTMLElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const linesRef = useRef<(SVGPathElement | null)[]>([]);
   const dotsRef = useRef<(SVGGElement | null)[]>([]);
   const [hoveredNode, setHoveredNode] = useState<MapNode | null>(null);
+  // The map's projected SVG paths come from trig that can differ in the last
+  // digits between Node and the browser, which causes hydration mismatches.
+  // Render the map on the client only (false on the server and during hydration).
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
-    if (!sectionRef.current || !mapContainerRef.current) return;
+    if (!isClient || !sectionRef.current || !mapContainerRef.current) return;
 
     const ctx = gsap.context(() => {
       // Setup timeline for when section enters
@@ -86,7 +92,7 @@ export default function GlobalImpactMap() {
     });
 
     return () => ctx.revert();
-  }, []);
+  }, [isClient]);
 
   return (
     <section 
@@ -144,6 +150,7 @@ export default function GlobalImpactMap() {
         </div>
 
         {/* The D3/Composable Map */}
+        {isClient && (
         <ComposableMap
           projection="geoEqualEarth" // A beautiful oval globe projection that bounds the lines
           projectionConfig={{
@@ -240,6 +247,7 @@ export default function GlobalImpactMap() {
             </Marker>
           ))}
         </ComposableMap>
+        )}
 
       </div>
     </section>
