@@ -31,6 +31,22 @@ const setup: HorizontalSetup = (move, { section, track, distance }) => {
   gsap
     .timeline({ scrollTrigger: { trigger: section, start: 'top top', end: `+=${distance}`, scrub: 1 } })
     .fromTo(fills, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1, stagger: 1 });
+
+  // hand-off to The Journey: once the pin releases, the content lags behind the scroll, shrinks a
+  // touch and fades, so the next section rises over it instead of meeting it at a hard edge
+  const pinEnd = () => move.scrollTrigger?.end ?? 0;
+  gsap.fromTo(
+    section.querySelectorAll('.lcA-content'),
+    { y: 0, scale: 1, opacity: 1 },
+    {
+      y: () => window.innerHeight * 0.32,
+      scale: 0.95,
+      opacity: 0,
+      ease: 'none',
+      immediateRender: false,
+      scrollTrigger: { start: pinEnd, end: () => pinEnd() + window.innerHeight * 0.8, scrub: true, invalidateOnRefresh: true },
+    }
+  );
 };
 
 export default function LifecycleNumerals() {
@@ -39,8 +55,8 @@ export default function LifecycleNumerals() {
   useHorizontalScroll({ sectionRef, trackRef, distance: DISTANCE, setup });
 
   return (
-    <section ref={sectionRef} className="lcA relative w-full bg-[#0c0d0c] border-t border-stone-800 md:h-screen md:overflow-hidden flex flex-col">
-      <div className="relative z-10 w-full px-[4vw] pt-24 md:pt-28">
+    <section ref={sectionRef} className="lcA relative isolate w-full bg-[#0c0d0c] border-t border-stone-800 md:h-screen md:overflow-hidden flex flex-col">
+      <div className="lcA-content relative z-10 w-full px-[4vw] pt-24 md:pt-28 origin-top">
         <div className="max-w-[1600px] mx-auto flex flex-col gap-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
             <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-[#e1e3de] tracking-tight">Venture Lifecycle</h2>
@@ -61,7 +77,7 @@ export default function LifecycleNumerals() {
         </div>
       </div>
 
-      <div className="flex-1 flex items-center py-16 md:py-0">
+      <div className="lcA-content flex-1 flex items-center py-16 md:py-0">
         <div ref={trackRef} className="flex flex-col md:flex-row gap-24 md:gap-0 w-full md:w-max px-[4vw] md:px-0">
           {lifecycleSteps.map((step) => (
             <article key={step.id} className="lcA-stage relative shrink-0 flex items-center">

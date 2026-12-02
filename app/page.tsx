@@ -5,7 +5,7 @@ import CompanyJourney from "./components/CompanyJourney";
 import ProjectsShowcaseVariant from "./components/ProjectsShowcaseVariant";
 import GlobalImpactMap from "./components/GlobalImpactMap";
 import GlobalImpactMapV2 from "./components/GlobalImpactMapV2";
-import TestimonialsMarquee from "./components/TestimonialsMarquee";
+// import TestimonialsMarquee from "./components/TestimonialsMarquee"; // Field Reports, hidden for now
 import CtaRevealFooterVariant from "./components/CtaRevealFooterVariant";
 
 export default function Home() {
@@ -18,7 +18,7 @@ export default function Home() {
       <ProjectsShowcaseVariant />
       <GlobalImpactMap />
       {/* <GlobalImpactMapV2/> */}
-      <TestimonialsMarquee />
+      {/* <TestimonialsMarquee /> Field Reports, hidden for now */}
       <CtaRevealFooterVariant />
     </main>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -39,7 +39,7 @@ function round(value: number, decimals: number) {
 }
 
 // The S-curve road passes through roughly these X points at each Y:
-// Y=0%  → X=50%, Y=18% → X=75%, Y=38% → X=25%, Y=58% → X=75%, Y=78% → X=25%, Y=100% → X=50%
+// Y=0% → X=50%, Y=18% → X=75%, Y=38% → X=25%, Y=58% → X=75%, Y=78% → X=25%, Y=88% → X=50% (the road ends at the last station)
 // For each flora item, pick a Y%, then determine the road X% at that Y, 
 // then place it slightly off to one side
 function getRoadXAtY(yPct: number): number {
@@ -49,7 +49,8 @@ function getRoadXAtY(yPct: number): number {
     { y0: 18, y1: 38, x0: 75, x1: 25 },
     { y0: 38, y1: 58, x0: 25, x1: 75 },
     { y0: 58, y1: 78, x0: 75, x1: 25 },
-    { y0: 78, y1: 100, x0: 25, x1: 50 },
+    { y0: 78, y1: 88, x0: 25, x1: 50 },
+    { y0: 88, y1: 100, x0: 50, x1: 50 },
   ];
   for (const seg of segments) {
     if (yPct >= seg.y0 && yPct <= seg.y1) {
@@ -74,13 +75,13 @@ const TALLGRASS_COLORS = [
   '#2e5e28', '#3d6b34', '#4a7c3f', '#557a48', '#3f6e35',
 ];
 
-// Milestone positions — keep flora away from these
+// Milestone positions — keep flora off each station and off the side its copy sits on (dir -1: copy to
+// the left of the marker, 1: to the right)
 const MILESTONE_ZONES = [
-  { top: 18, left: 75 },
-  { top: 38, left: 25 },
-  { top: 58, left: 75 },
-  { top: 78, left: 25 },
-  { top: 95, left: 50 },
+  { top: 18, left: 75, dir: -1 },
+  { top: 38, left: 25, dir: 1 },
+  { top: 58, left: 75, dir: -1 },
+  { top: 78, left: 25, dir: 1 },
 ];
 
 function generateFlora(count: number): FloraItem[] {
@@ -100,9 +101,11 @@ function generateFlora(count: number): FloraItem[] {
     } while (Math.abs(left - roadX) < 11 && attempts < 8);
 
     // Skip if too close to any milestone (within ±6% Y and ±24% X)
-    const nearMilestone = MILESTONE_ZONES.some(
-      m => Math.abs(yPct - m.top) < 6 && Math.abs(left - m.left) < 24
-    );
+    // The last station's copy sits below its marker, so keep the ground under it clear too.
+    const nearMilestone = MILESTONE_ZONES.some((m) => {
+      const off = (left - m.left) * m.dir; // how far into the copy's side
+      return Math.abs(yPct - m.top) < 6 && off > -6 && off < 50;
+    }) || (yPct > 84 && Math.abs(left - 50) < 28);
     if (nearMilestone) continue;
 
     const typeRoll = r(8);
@@ -272,45 +275,75 @@ function Flower({ color, size }: { color: string; size: number }) {
 
 // ─────────────────────────────────────────────
 // MILESTONES
+// `year` is the venture year the station marks; the HUD counts up through them.
 // ─────────────────────────────────────────────
 const milestones = [
   {
-    year: "Year 01", dataPoint: "HYPOTHESIS_FORMED_01",
+    label: "Year 01", year: 1, dataPoint: "HYPOTHESIS_FORMED_01",
     title: "The Genesis Node",
     description: "OGV was established on a singular hypothesis: venture architecture shouldn’t be a rate-limiter, but a structured, methodical foundation that drives speed and commercial efficacy.",
     top: 18, left: 75, align: "left",
-    graphic: null
   },
   {
-    year: "Year 04", dataPoint: "MODELS_INTEGRATED: 14",
+    label: "Year 04", year: 4, dataPoint: "MODELS_INTEGRATED: 14",
     title: "Systems Integration",
     description: "As our portfolio expanded, we realised the need for systems-level thinking to orchestrate every moving part of a venture.",
     top: 38, left: 25, align: "right",
-    graphic: null
   },
   {
-    year: "Year 07", dataPoint: "NODES_DEPLOYED: 42+",
+    label: "Year 07", year: 7, dataPoint: "NODES_DEPLOYED: 42+",
     title: "Scale & Replication",
     description: "Our venture-plumbing methodology was perfected. What took years to design could now be deployed in months.",
     top: 58, left: 75, align: "left",
-    graphic: null
   },
   {
-    year: "Year 10", dataPoint: "HEALTH_ECOSYSTEMS: 05",
+    label: "Year 10", year: 10, dataPoint: "HEALTH_ECOSYSTEMS: 05",
     title: "Ecosystem Mastery",
     description: "Having proven our model across a multitude of ventures, we channelled our mastery into healthcare systems and connected digital health ecosystems.",
     top: 78, left: 25, align: "right",
-    graphic: null
   },
   {
-    year: "Present Day", dataPoint: "STATUS: OPTIMISING",
+    label: "Present Day", year: 12, dataPoint: "STATUS: OPTIMISING",
     title: "Optimising Our Plumbing Methodology",
     description: "Continuously refining our AI-enabled venture-plumbing engine—connecting tools, stacks, capital pathways, and execution to take new ventures from concept to market faster than ever.",
-    top: 95, left: 50, align: "center",
-    graphic: null
+    top: 88, left: 50, align: "center",
   }
 ];
 
+const ROAD_END = 88; // the road stops at the last station, which leaves room for its copy below
+
+// Split a tag like "NODES_DEPLOYED: 42+" so its number can count up when the station lights.
+function splitTag(tag: string) {
+  const m = tag.match(/^(.*?)(\d+)(\+?)$/);
+  return m ? { prefix: m[1], digits: m[2], plus: m[3] } : null;
+}
+
+// Venture year at a point on the road, stepping between the stations' years.
+const YEAR_STOPS = [{ at: 0, year: 1 }, ...milestones.map((m) => ({ at: m.top, year: m.year }))];
+function yearAt(y: number) {
+  for (let i = 1; i < YEAR_STOPS.length; i++) {
+    const a = YEAR_STOPS[i - 1], b = YEAR_STOPS[i];
+    if (y <= b.at) return Math.floor(a.year + ((y - a.at) / (b.at - a.at)) * (b.year - a.year));
+  }
+  return YEAR_STOPS[YEAR_STOPS.length - 1].year;
+}
+
+const BEZIERS = [
+  [{ x: 50, y: 0 }, { x: 50, y: 8 }, { x: 75, y: 8 }, { x: 75, y: 18 }],
+  [{ x: 75, y: 18 }, { x: 75, y: 28 }, { x: 25, y: 28 }, { x: 25, y: 38 }],
+  [{ x: 25, y: 38 }, { x: 25, y: 48 }, { x: 75, y: 48 }, { x: 75, y: 58 }],
+  [{ x: 75, y: 58 }, { x: 75, y: 68 }, { x: 25, y: 68 }, { x: 25, y: 78 }],
+  [{ x: 25, y: 78 }, { x: 25, y: 83 }, { x: 50, y: 83 }, { x: 50, y: ROAD_END }],
+];
+const bezierPath = BEZIERS.map(([p0, p1, p2, p3], i) =>
+  `${i === 0 ? `M ${p0.x},${p0.y} ` : ''}C ${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`
+).join(' ');
+
+const setMask = (el: HTMLElement | null, mask: string) => {
+  if (!el) return;
+  el.style.webkitMaskImage = mask;
+  el.style.maskImage = mask;
+};
 
 // ─────────────────────────────────────────────
 // MAIN COMPONENT
@@ -324,38 +357,28 @@ export default function CompanyJourney() {
   const legPhase = useRef<number>(0);
   const lastProgress = useRef<number>(0);
   const milestoneRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const graphicRefs = useRef<(HTMLDivElement | null)[]>([]);
   // Flora refs array — parallel to FLORA array
   const floraRefs = useRef<(HTMLDivElement | null)[]>([]);
   // Track which flora items have bloomed
   const bloomed = useRef<boolean[]>(new Array(FLORA.length).fill(false));
   // Background tint overlay ref
   const tintRef = useRef<HTMLDivElement>(null);
-
-  const bezierPath = `
-    M 50,0 
-    C 50,8 75,8 75,18
-    C 75,28 25,28 25,38
-    C 25,48 75,48 75,58
-    C 75,68 25,68 25,78
-    C 25,88 50,88 50,95
-    L 50,100
-  `;
+  // The road is laid just ahead of the traveller; the stretch behind it is lit
+  const roadRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
+  const hudYearRef = useRef<HTMLSpanElement>(null);
+  const hudFillRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ctx = gsap.context(() => {
-      if (!travelerRef.current) return;
+      if (!travelerRef.current || !containerRef.current) return;
+      const container = containerRef.current;
 
       const buildPathMath = () => {
-        const points: {x: number, y: number}[] = [];
-        const beziers = [
-          [{x: 50, y: 0}, {x: 50, y: 8}, {x: 75, y: 8}, {x: 75, y: 18}],
-          [{x: 75, y: 18}, {x: 75, y: 28}, {x: 25, y: 28}, {x: 25, y: 38}],
-          [{x: 25, y: 38}, {x: 25, y: 48}, {x: 75, y: 48}, {x: 75, y: 58}],
-          [{x: 75, y: 58}, {x: 75, y: 68}, {x: 25, y: 68}, {x: 25, y: 78}],
-          [{x: 25, y: 78}, {x: 25, y: 88}, {x: 50, y: 88}, {x: 50, y: 95}]
-        ];
-        for (const [p0, p1, p2, p3] of beziers) {
+        const points: { x: number; y: number }[] = [];
+        for (const [p0, p1, p2, p3] of BEZIERS) {
           for (let i = 0; i <= 1000; i++) {
             const t = i / 1000;
             const u = 1 - t;
@@ -363,9 +386,6 @@ export default function CompanyJourney() {
             const y = (u*u*u)*p0.y + 3*(u*u)*t*p1.y + 3*u*(t*t)*p2.y + (t*t*t)*p3.y;
             points.push({ x, y });
           }
-        }
-        for(let i = 0; i <= 1000; i++) {
-          points.push({ x: 50, y: 95 + (i/1000)*5 });
         }
         return points;
       };
@@ -375,7 +395,7 @@ export default function CompanyJourney() {
       const getExactPoint = (targetY: number) => {
         let bestPt = pathData[0];
         let minDiff = 999;
-        const estIndex = Math.floor((targetY / 100) * pathData.length);
+        const estIndex = Math.floor((targetY / ROAD_END) * pathData.length);
         const searchWindow = 500;
         const start = Math.max(0, estIndex - searchWindow);
         const end = Math.min(pathData.length, estIndex + searchWindow);
@@ -402,29 +422,76 @@ export default function CompanyJourney() {
         paths.forEach((el) => (el as SVGElement).setAttribute('fill', colour));
       };
 
+      // ── Stations: each lights when the flamingo reaches it, and its tag number counts up ──
+      const stations = milestoneRefs.current.map((el, i) => {
+        const count = el?.querySelector<HTMLElement>('[data-count]') ?? null;
+        const tag = splitTag(milestones[i].dataPoint);
+        return { el, count, tag, lit: false, tween: null as gsap.core.Tween | null };
+      });
+      const zero = (s: (typeof stations)[number]) => {
+        if (s.count && s.tag) s.count.textContent = '0'.repeat(s.tag.digits.length) + s.tag.plus;
+      };
+      if (!reduce) stations.forEach(zero);
+
+      const setStation = (s: (typeof stations)[number], lit: boolean) => {
+        if (s.lit === lit) return;
+        s.lit = lit;
+        s.el?.classList.toggle('is-lit', lit);
+        if (reduce || !s.count || !s.tag) return;
+        s.tween?.kill();
+        if (!lit) return zero(s);
+        const { digits, plus } = s.tag;
+        const n = { v: 0 };
+        s.tween = gsap.to(n, {
+          v: parseInt(digits, 10), duration: 0.9, ease: 'power2.out',
+          onUpdate: () => { if (s.count) s.count.textContent = String(Math.round(n.v)).padStart(digits.length, '0') + plus; },
+        });
+      };
+
       // Set initial state
       updateFlamingo(0);
+      if (reduce) {
+        // Everything already grown and laid; only the flamingo walks.
+        floraRefs.current.forEach((el) => { if (el) { gsap.set(el, { scaleY: 1, scaleX: 1, opacity: 1 }); el.classList.add('is-bloomed'); } });
+        bloomed.current.fill(true);
+        setMask(roadRef.current, 'none');
+      }
+
+      // ── Road laid ahead: always drawn to 82% of the screen height, so it grows in from the top as
+      // the section arrives and then keeps a short stretch ahead of the flamingo (who walks at 50%) ──
+      ScrollTrigger.create({
+        trigger: container,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: () => {
+          if (reduce) return;
+          const rect = container.getBoundingClientRect();
+          const tip = Math.max(0, ((window.innerHeight * 0.82 - rect.top) / rect.height) * 100);
+          setMask(roadRef.current, `linear-gradient(to bottom, #000 ${Math.max(0, tip - 4)}%, transparent ${tip}%)`);
+        },
+      });
 
       ScrollTrigger.create({
-        trigger: containerRef.current,
+        trigger: container,
         start: 'top center',
         end: 'bottom center',
         scrub: true,
+        onToggle: (self) => hudRef.current?.classList.toggle('is-on', self.isActive),
         onUpdate: (self) => {
-          if (!travelerRef.current || !containerRef.current) return;
+          if (!travelerRef.current) return;
 
-          const y1 = self.progress * 100;
-          const pt1 = getExactPoint(y1);
-          const y2 = Math.min((self.progress + 0.001) * 100, 100);
-          const pt2 = getExactPoint(y2);
+          // The flamingo stops at the last station; the page then carries it up and away.
+          const y = Math.min(self.progress * 100, ROAD_END);
+          const pt1 = getExactPoint(y);
+          const pt2 = getExactPoint(Math.min(y + 0.1, ROAD_END));
 
-          const w = containerRef.current.getBoundingClientRect().width;
-          const h = containerRef.current.getBoundingClientRect().height;
+          const w = container.offsetWidth;
+          const h = container.offsetHeight;
 
           const dxPixel = ((pt2.x - pt1.x) / 100) * w;
           const dyPixel = ((pt2.y - pt1.y) / 100) * h;
           let rotation = Math.atan2(dyPixel, dxPixel) * (180 / Math.PI) - 90;
-          if (self.progress >= 0.999) rotation = 0;
+          if (y >= ROAD_END - 0.1) rotation = 0;
 
           gsap.set(travelerRef.current, {
             left: `${pt1.x}%`,
@@ -433,10 +500,10 @@ export default function CompanyJourney() {
             transformOrigin: 'bottom center'
           });
 
-          updateFlamingo(self.progress);
+          updateFlamingo(Math.min(self.progress / (ROAD_END / 100), 1));
 
-          // ── Leg animation ──
-          const delta = self.progress - lastProgress.current;
+          // ── Leg animation (still once it has arrived) ──
+          const delta = y < ROAD_END ? self.progress - lastProgress.current : 0;
           lastProgress.current = self.progress;
           legPhase.current += delta * 200;
           const liftA = Math.max(0, Math.sin(legPhase.current)) * 14;
@@ -444,12 +511,23 @@ export default function CompanyJourney() {
           if (legARef.current) legARef.current.setAttribute('transform', `translate(0, ${-liftA})`);
           if (legBRef.current) legBRef.current.setAttribute('transform', `translate(0, ${-liftB})`);
 
+          // ── The road behind the flamingo lights up ──
+          setMask(trailRef.current, `linear-gradient(to bottom, #000 ${Math.max(0, y - 0.6)}%, transparent ${y}%)`);
+
+          // ── Stations ──
+          stations.forEach((s, i) => setStation(s, y >= milestones[i].top - 0.2));
+
+          // ── HUD: venture year and distance travelled ──
+          if (hudYearRef.current) hudYearRef.current.textContent = String(yearAt(y)).padStart(2, '0');
+          if (hudFillRef.current) hudFillRef.current.style.transform = `scaleX(${y / ROAD_END})`;
+
           // ── Flora bloom: trigger items the flamingo has passed ──
-          FLORA.forEach((flora, idx) => {
+          if (!reduce) FLORA.forEach((flora, idx) => {
             if (!bloomed.current[idx] && self.progress >= flora.yPct) {
               bloomed.current[idx] = true;
               const el = floraRefs.current[idx];
               if (el) {
+                el.classList.add('is-bloomed');
                 gsap.fromTo(el,
                   { scaleY: 0, scaleX: 0.4, opacity: 0, transformOrigin: 'bottom center' },
                   {
@@ -467,57 +545,52 @@ export default function CompanyJourney() {
               bloomed.current[idx] = false;
               const el = floraRefs.current[idx];
               if (el) {
+                el.classList.remove('is-bloomed');
                 gsap.to(el, { scaleY: 0, scaleX: 0.4, opacity: 0, duration: 0.2, transformOrigin: 'bottom center' });
               }
             }
           });
 
-              // ── Background tint: use a feathered mask-image gradient so the
-              // 'alive' zone blends organically without a hard visible border ──
-              if (tintRef.current) {
-                const revealPct = self.progress * 100;
-                const fadeStart = Math.max(0, revealPct - 10);
-                const fadeEnd   = Math.min(100, revealPct + 4);
-                const mask = `linear-gradient(to bottom, black 0%, black ${fadeStart}%, rgba(0,0,0,0.3) ${fadeEnd}%, transparent ${Math.min(100, fadeEnd + 6)}%)`;
-                tintRef.current.style.webkitMaskImage = mask;
-                tintRef.current.style.maskImage = mask;
-              }
+          // ── Background tint: a feathered mask so the 'alive' zone blends in with no hard edge ──
+          const revealPct = self.progress * 100;
+          const fadeStart = Math.max(0, revealPct - 10);
+          const fadeEnd   = Math.min(100, revealPct + 4);
+          setMask(tintRef.current, `linear-gradient(to bottom, black 0%, black ${fadeStart}%, rgba(0,0,0,0.3) ${fadeEnd}%, transparent ${Math.min(100, fadeEnd + 6)}%)`);
         }
       });
 
       // Hard-reset everything when user scrolls back above the section
       ScrollTrigger.create({
-        trigger: containerRef.current,
+        trigger: container,
         start: 'top bottom',
         onLeaveBack: () => {
-          // Reset tint to fully hidden
-          if (tintRef.current) {
-            const hidden = 'linear-gradient(to bottom, black 0%, transparent 0%)';
-            tintRef.current.style.webkitMaskImage = hidden;
-            tintRef.current.style.maskImage = hidden;
-          }
-          // Collapse all flora instantly
+          setMask(tintRef.current, 'linear-gradient(to bottom, black 0%, transparent 0%)');
+          setMask(trailRef.current, 'linear-gradient(to bottom, black 0%, transparent 0%)');
+          stations.forEach((s) => setStation(s, false));
+          if (reduce) return;
           bloomed.current.fill(false);
           floraRefs.current.forEach(el => {
-            if (el) gsap.set(el, { scaleY: 0, scaleX: 0.4, opacity: 0 });
+            if (el) { el.classList.remove('is-bloomed'); gsap.set(el, { scaleY: 0, scaleX: 0.4, opacity: 0 }); }
           });
         },
       });
 
-      // Milestone reveal
+      if (reduce) return;
+
+      // ── Heading: arrives with the section, the rules drawing out and the title rising ──
+      gsap.timeline({ scrollTrigger: { trigger: container, start: 'top 92%', end: 'top 30%', scrub: true } })
+        .fromTo('.jr-rule', { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0)
+        .fromTo('.jr-eyebrow', { opacity: 0, letterSpacing: '0.5em' }, { opacity: 1, letterSpacing: '0.2em', ease: 'none' }, 0)
+        .fromTo('.jr-title', { yPercent: 105 }, { yPercent: 0, ease: 'power2.out' }, 0.15);
+
+      // ── Station copy: lines rise in just before the flamingo arrives ──
       milestones.forEach((m, index) => {
         const el = milestoneRefs.current[index];
-        const gEl = graphicRefs.current[index];
-        const animProps = {
-          opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.6, ease: 'back.out(2)',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: `${m.top}% center`,
-            toggleActions: 'play none none reverse',
-          } as gsap.DOMTarget | gsap.plugins.ScrollTriggerStaticVars | undefined
-        };
-        if (el) gsap.fromTo(el, { opacity: 0, scale: 0.9, filter: 'blur(4px)' }, animProps);
-        if (gEl) gsap.fromTo(gEl, { opacity: 0, scale: 0.9, filter: 'blur(4px)' }, animProps);
+        if (!el) return;
+        gsap.fromTo(el.querySelectorAll('.jr-reveal'), { opacity: 0, y: 16 }, {
+          opacity: 1, y: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out',
+          scrollTrigger: { trigger: container, start: `${m.top}% 72%`, toggleActions: 'play none none reverse' },
+        });
       });
 
     }, containerRef);
@@ -528,16 +601,45 @@ export default function CompanyJourney() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[400vh] bg-[#0c0d0c] border-t border-stone-800 overflow-hidden"
+      className="journey relative w-full h-[400vh] bg-[#0c0d0c] overflow-x-clip"
     >
-      {/* Grass wind CSS animation */}
       <style>{`
         @keyframes grassWind {
           0%, 100% { transform: rotate(0deg); }
           35%       { transform: rotate(2.5deg); }
           70%       { transform: rotate(-1.5deg); }
         }
+        /* only grown plants sway */
+        .journey .jr-flora:not(.is-bloomed) svg { animation-play-state: paused !important; }
+
+        .journey .jr-station {
+          position: absolute; width: 10px; height: 10px; border-radius: 999px;
+          transform: translate(-50%, -50%); background: #0c0d0c; border: 2px solid rgb(225 227 222 / 0.7);
+          transition: background 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+        }
+        .journey .jr-station::after {
+          content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 1px solid #7fbf8e; opacity: 0;
+        }
+        .journey .is-lit .jr-station { background: #7fbf8e; border-color: #7fbf8e; box-shadow: 0 0 0 6px rgb(127 191 142 / 0.14), 0 0 22px 2px rgb(127 191 142 / 0.35); }
+        .journey .is-lit .jr-station::after { animation: jr-ping 900ms cubic-bezier(.2,.7,.2,1) 1; }
+        @keyframes jr-ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.2); opacity: 0; } }
+        .journey .jr-tag { transition: border-color 400ms ease, color 400ms ease, background 400ms ease; }
+        .journey .is-lit .jr-tag { border-color: rgb(127 191 142 / 0.4); color: #cfe8d4; background: rgb(127 191 142 / 0.08); }
+        .journey .jr-year { transition: color 400ms ease; }
+        .journey .is-lit .jr-year { color: #7fbf8e; }
+        @keyframes jr-blink { 50% { opacity: 0.25; } }
+        .journey .jr-live { animation: jr-blink 1.6s ease-in-out infinite; }
+
+        .journey .jr-hud { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 400ms ease; }
+        .journey .jr-hud.is-on { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .journey .is-lit .jr-station::after, .journey .jr-live { animation: none; }
+        }
       `}</style>
+
+      {/* Feathered top edge: the section rises over the Venture Lifecycle as it recedes */}
+      <div aria-hidden="true" className="hidden md:block absolute inset-x-0 bottom-full h-[38vh] pointer-events-none bg-gradient-to-b from-transparent to-[#0c0d0c]" />
+
       {/* ── BACKGROUND TINT OVERLAY ──
           Soft feathered gradient mask—no hard border lines */}
       <div
@@ -551,11 +653,12 @@ export default function CompanyJourney() {
       />
 
       {/* ── FLORA LAYER ── Grass blades and flowers that bloom when the flamingo passes */}
-      <div className="absolute top-0 left-0 w-full h-[400vh] z-5 pointer-events-none">
+      <div className="absolute top-0 left-0 w-full h-full z-5 pointer-events-none">
         {FLORA.map((flora, i) => (
           <div
             key={flora.id}
             ref={el => { floraRefs.current[i] = el; }}
+            className="jr-flora"
             style={{
               position: 'absolute',
               top: `${flora.top}%`,
@@ -572,34 +675,45 @@ export default function CompanyJourney() {
         ))}
       </div>
 
-      {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 w-full pt-20 md:pt-32 pb-8 px-6 text-center z-30 pointer-events-none">
+      {/* ── HEADER ── scrolls away with the page */}
+      <div className="relative w-full pt-24 md:pt-32 pb-8 px-6 text-center z-30 pointer-events-none">
         <div className="flex flex-col items-center justify-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 md:w-12 h-[1px] bg-stone-700" />
-            <span className="text-[10px] md:text-xs font-mono text-stone-500 tracking-[0.2em] uppercase">12 Years of Evolution</span>
-            <div className="w-8 md:w-12 h-[1px] bg-stone-700" />
+            <div className="jr-rule w-8 md:w-12 h-[1px] bg-stone-700 origin-right" />
+            <span className="jr-eyebrow text-[10px] md:text-xs font-mono text-stone-500 tracking-[0.2em] uppercase">12 Years of Evolution</span>
+            <div className="jr-rule w-8 md:w-12 h-[1px] bg-stone-700 origin-left" />
           </div>
-          <h2 className="font-serif text-5xl md:text-7xl text-[#e1e3de] tracking-tight drop-shadow-2xl">
-            The Journey.
+          <h2 className="overflow-hidden pb-2">
+            <span className="jr-title block font-serif text-5xl md:text-7xl text-[#e1e3de] tracking-tight">The Journey.</span>
           </h2>
         </div>
       </div>
 
       {/* ── ROAD + FLAMINGO + MILESTONES ── */}
-      <div className="absolute top-0 left-0 w-full h-[400vh] z-10">
-        {/* Road SVG */}
-        <svg className="w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d={bezierPath} fill="none" stroke="#2a2a2a" strokeWidth="24"
-            vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={bezierPath} fill="none" stroke="#121312" strokeWidth="22"
-            vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={bezierPath} fill="none" stroke="#e1e3de" strokeWidth="1.5"
-            strokeDasharray="16 24" vectorEffect="non-scaling-stroke" className="opacity-20" />
-        </svg>
+      <div className="absolute top-0 left-0 w-full h-full z-10">
+        {/* Road, laid just ahead of the flamingo */}
+        <div ref={roadRef} className="absolute inset-0 pointer-events-none"
+          style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, transparent 0%)', maskImage: 'linear-gradient(to bottom, #000 0%, transparent 0%)' }}>
+          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d={bezierPath} fill="none" stroke="#2a2a2a" strokeWidth="24"
+              vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={bezierPath} fill="none" stroke="#121312" strokeWidth="22"
+              vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={bezierPath} fill="none" stroke="#e1e3de" strokeWidth="1.5"
+              strokeDasharray="16 24" vectorEffect="non-scaling-stroke" className="opacity-20" />
+          </svg>
+        </div>
+        {/* The stretch already travelled: its centre line lit green */}
+        <div ref={trailRef} className="absolute inset-0 pointer-events-none"
+          style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, transparent 0%)', maskImage: 'linear-gradient(to bottom, #000 0%, transparent 0%)' }}>
+          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d={bezierPath} fill="none" stroke="#7fbf8e" strokeWidth="2"
+              strokeDasharray="16 24" vectorEffect="non-scaling-stroke" opacity="0.85" />
+          </svg>
+        </div>
 
         {/* ── THE FLAMINGO TRAVELER ── */}
-        <div className="absolute top-0 left-0 w-full h-[400vh] pointer-events-none z-30">
+        <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-30">
           <div
             ref={travelerRef}
             className="traveler-car absolute transform -translate-x-1/2 -translate-y-full flex items-end justify-center"
@@ -651,45 +765,50 @@ export default function CompanyJourney() {
         </div>
 
         {/* ── MILESTONES ── */}
-        {milestones.map((m, i) => (
-          <div key={i}>
+        {milestones.map((m, i) => {
+          const tag = splitTag(m.dataPoint);
+          return (
             <div
+              key={m.label}
               ref={el => { milestoneRefs.current[i] = el; }}
               className="absolute z-20 w-px h-px pointer-events-auto"
               style={{ top: `${m.top}%`, left: `${m.left}%` }}
             >
-              <div className="absolute w-[8px] h-[8px] bg-[#0c0d0c] border-[2px] border-[#e1e3de] rounded-full transform -translate-x-1/2 -translate-y-1/2 shadow-inner" />
-              <div className={`absolute w-[240px] md:w-[350px]
-                ${m.align === 'left' ? 'right-full top-1/2 -translate-y-1/2 mr-6 md:mr-10 text-right' :
-                  m.align === 'right' ? 'left-full top-1/2 -translate-y-1/2 ml-6 md:ml-10 text-left' :
-                  'top-full left-1/2 -translate-x-1/2 mt-8 md:mt-12 text-center'}
+              <div className="jr-station" />
+              <div className={`absolute
+                ${m.align === 'left' ? 'w-[240px] md:w-[350px] right-full top-1/2 -translate-y-1/2 mr-6 md:mr-10 text-right' :
+                  m.align === 'right' ? 'w-[240px] md:w-[350px] left-full top-1/2 -translate-y-1/2 ml-6 md:ml-10 text-left' :
+                  'w-[min(440px,86vw)] top-full left-1/2 -translate-x-1/2 mt-8 md:mt-12 text-center'}
               `}>
                 <div className={`flex flex-col gap-2 md:gap-3 ${m.align === 'left' ? 'items-end' : m.align === 'right' ? 'items-start' : 'items-center'}`}>
-                  <div className="flex flex-col gap-1 items-inherit">
-                    <span className="font-mono text-[10px] md:text-xs text-stone-500 tracking-[0.2em] uppercase">{m.year}</span>
-                    <div className="bg-[#e1e3de]/5 border border-[#e1e3de]/10 px-2 md:px-3 py-1 md:py-1.5 rounded text-[8px] md:text-[9px] font-mono tracking-widest text-[#e1e3de]/80 shadow-2xl backdrop-blur-md">
-                      [{m.dataPoint}]
+                  <div className={`flex flex-col gap-1 ${m.align === 'left' ? 'items-end' : m.align === 'right' ? 'items-start' : 'items-center'}`}>
+                    <span className="jr-reveal jr-year font-mono text-[10px] md:text-xs text-stone-500 tracking-[0.2em] uppercase">{m.label}</span>
+                    <div className="jr-reveal jr-tag inline-flex items-center gap-2 bg-[#e1e3de]/5 border border-[#e1e3de]/10 px-2 md:px-3 py-1 md:py-1.5 rounded text-[8px] md:text-[9px] font-mono tracking-widest text-[#e1e3de]/80 tabular-nums">
+                      {!tag && <span className="jr-live w-1.5 h-1.5 rounded-full bg-[#7fbf8e]" />}
+                      <span>
+                        [{tag ? <>{tag.prefix}<span data-count>{tag.digits}{tag.plus}</span></> : m.dataPoint}]
+                      </span>
                     </div>
                   </div>
-                  <h3 className="font-serif text-2xl md:text-4xl text-[#e1e3de] leading-tight drop-shadow-xl mt-1 md:mt-2">{m.title}</h3>
-                  <p className="text-stone-400 text-xs md:text-sm leading-relaxed text-balance drop-shadow-md">{m.description}</p>
+                  <h3 className="jr-reveal font-serif text-2xl md:text-4xl text-[#e1e3de] leading-tight mt-1 md:mt-2 text-balance">{m.title}</h3>
+                  <p className="jr-reveal text-stone-400 text-xs md:text-sm leading-relaxed text-balance">{m.description}</p>
                 </div>
               </div>
             </div>
+          );
+        })}
+      </div>
 
-            {m.graphic && (
-              <div
-                ref={el => { graphicRefs.current[i] = el; }}
-                className="absolute hidden md:flex items-center justify-center pointer-events-auto z-10"
-                style={{ top: `${m.top}%`, left: `${100 - m.left}%` }}
-              >
-                <div className="transform -translate-x-1/2 -translate-y-1/2 opacity-40 hover:opacity-100 transition-opacity duration-700 ease-out cursor-default">
-                  {m.graphic}
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
+      {/* ── HUD: the venture year, ticking as the flamingo walks ── */}
+      <div ref={hudRef} aria-hidden="true" className="jr-hud hidden md:flex fixed right-[4vw] bottom-8 z-40 flex-col items-end gap-2 pointer-events-none">
+        <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-[#e1e3de]/45">Venture year</span>
+        <div className="flex items-baseline gap-2">
+          <span ref={hudYearRef} className="font-serif text-5xl leading-none text-[#e1e3de] tabular-nums">01</span>
+          <span className="font-mono text-xs text-[#e1e3de]/45">/ 12</span>
+        </div>
+        <div className="w-28 h-[2px] bg-[#e1e3de]/10 overflow-hidden">
+          <div ref={hudFillRef} className="h-full w-full origin-left bg-[#7fbf8e]" style={{ transform: 'scaleX(0)' }} />
+        </div>
       </div>
     </section>
   );
