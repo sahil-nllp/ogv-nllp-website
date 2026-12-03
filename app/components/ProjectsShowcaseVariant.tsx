@@ -45,114 +45,98 @@ export default function ProjectsShowcaseVariant() {
     if (!sectionRef.current || !containerRef.current || !trackRef.current) return;
 
     const ctx = gsap.context(() => {
-      // The total width we need to slide (number of projects minus 1, times viewport width)
-      const slideDistance = (projects.length - 1) * window.innerWidth;
-      const totalScrollDuration = slideDistance + window.innerHeight * 2;
+      // The window onto the ventures is the full screen, clipped down to a pill. Clipping (rather than
+      // resizing the box) keeps every photo at full size and centred, so the pill always shows the
+      // middle of the picture instead of a squashed, dark corner of it.
+      const pill = () => {
+        const w = Math.min(250, window.innerWidth * 0.6);
+        const h = 100;
+        const y = (window.innerHeight - h) / 2;
+        const x = (window.innerWidth - w) / 2;
+        return `inset(${y}px ${x}px ${y}px ${x}px round 100px)`;
+      };
+      const open = 'inset(0px 0px 0px 0px round 0px)';
+
+      // The width to slide: one viewport per venture after the first
+      const slideDistance = () => (projects.length - 1) * window.innerWidth;
+      // Scroll budget: one screen to open, one per slide, half a screen holding the last venture, one to close
+      const totalScrollDuration = () => slideDistance() + window.innerHeight * 2.5;
 
       // Toggle the global header to a dark theme while inside this specific section
       ScrollTrigger.create({
         trigger: sectionRef.current,
         start: "top 80px", // When the section reaches the header
-        end: () => `+=${totalScrollDuration + window.innerHeight}`, // Stay dark for the entire pinned scroll PLUS the time it takes to scroll the section off screen
-        toggleClass: { targets: "#main-header", className: "theme-light" }
+        end: () => `+=${totalScrollDuration() + window.innerHeight}`, // the pinned scroll plus scrolling the section off screen
+        toggleClass: { targets: "#main-header", className: "theme-light" },
+        invalidateOnRefresh: true,
       });
-      
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top", // Pin immediately upon hitting the top of the section
-          end: `+=${totalScrollDuration}`, // Extend scroll distance: 1 raw scroll for expansion + raw scrolls per slide + 1 raw scroll for compression
+          end: () => `+=${totalScrollDuration()}`,
           scrub: 1, // Smooth, buttery scrub
           pin: true,
+          invalidateOnRefresh: true,
         }
       });
 
-      /* 
-       * SCENE 1: THE EXPANSION 
-       * Starts as a tiny pill in the center of the screen.
-       * Expands horizontally and vertically until it perfectly fills the viewport.
-       */
-      tl.to(containerRef.current, {
-        width: "100vw", // Full screen
-        height: "100vh",
-        xPercent: -50,  // Keep it centered!
-        yPercent: -50,
-        x: 0,          
-        y: 0,
-        borderRadius: "0px", 
-        ease: "power2.inOut",
-        duration: 1, 
-      });
+      // The text-contrast shade is only needed once the details show; while the window is a pill
+      // it stays light so the pill shows the photo rather than a dark gradient
+      const shades = gsap.utils.toArray<HTMLElement>('.pv-shade', sectionRef.current);
+      const firstShade = shades[0];
+      const lastShade = shades[shades.length - 1];
 
-      /* 
-       * SCENE 2: THE CONTENT FADES IN
-       * Once the container is full screen, fade in the content for Project 1
-       */
+      // SCENE 1: THE EXPANSION. The pill in the centre opens out to fill the screen.
+      tl.fromTo(containerRef.current,
+        { clipPath: pill },
+        { clipPath: open, ease: "power2.inOut", duration: 1 }
+      );
+      tl.fromTo(firstShade, { opacity: 0.2 }, { opacity: 1, ease: "power1.in", duration: 1 }, "<");
+
+      // SCENE 2: the first venture's details fade in as the window finishes opening
       tl.to(contentRefs.current[0], {
          opacity: 1,
          y: 0,
-         duration: 0.2, // Quick fade
-      }, "-=0.2"); // Overlap slightly with the end of the expansion
+         duration: 0.2,
+      }, "-=0.2");
 
-      /* 
-       * SCENE 3: THE HORIZONTAL SWIPES 
-       * We now physically pull the internal track to the left, 
-       * "swiping" to the subsequent projects by the exact width of our half-screen container (50vw).
-       */
+      // SCENE 3: THE HORIZONTAL SWIPES, one full screen per venture
       tl.to(trackRef.current, {
-        x: -slideDistance,
+        x: () => -slideDistance(),
         ease: "none",
-        duration: projects.length - 1, 
+        duration: projects.length - 1,
       });
-      
-      // Fade in the content for all subsequent projects identically as they slide into view
+
+      // Fade in each later venture's details as its slide arrives
       projects.forEach((_, index) => {
          if (index === 0) return; // Handled above
-         
-         // Calculate the exact time point in the timeline when this slide enters the screen perfectly
          // Expansion (1) + (index - 1 units of sliding)
          const exactStartTime = 1 + (index - 1);
-         
-         // As it enters, fade it in and slide it up slightly for polish
-         tl.fromTo(contentRefs.current[index], 
+         tl.fromTo(contentRefs.current[index],
            { opacity: 0, y: 50 },
-           { 
-             opacity: 1, 
-             y: 0, 
-             ease: "power2.out",
-             duration: 0.4
-           }, 
-           // Trigger this fade shortly after this specific slide starts getting pulled into view
-           exactStartTime + 0.3 
+           { opacity: 1, y: 0, ease: "power2.out", duration: 0.4 },
+           exactStartTime + 0.3
          );
       });
 
-      /* 
-       * SCENE 4: THE COMPRESSION 
-       * After the final sweep finishes, compress the container back down into a tiny pill
-       * that floats up towards the top of the screen as you scroll away.
-       */
-      
-      // First, quickly fade out the very last project's text before we crush the box
+      // Hold on the last venture so it can be read before the window closes
+      tl.to({}, { duration: 0.5 });
+
+      // SCENE 4: THE COMPRESSION. The window closes back to a pill around the middle of the last
+      // photo; its details fade out over the first part of the close rather than before it.
+      tl.to(containerRef.current, {
+        clipPath: pill,
+        ease: "power2.inOut",
+        duration: 1,
+      });
       tl.to(contentRefs.current[projects.length - 1], {
         opacity: 0,
-        duration: 0.1,
-      });
-
-      // Crush the box back down into a tiny oval, floating in the center
-      tl.to(containerRef.current, {
-        width: "250px",
-        height: "100px",
-        top: "50%", 
-        left: "50%",                 
-        xPercent: -50,
-        yPercent: -50,
-        x: 0,
-        y: 0,
-        borderRadius: "100px",         
-        ease: "power2.inOut",
-        duration: 1, 
-      });
+        y: 24,
+        duration: 0.35,
+      }, "<");
+      tl.to(lastShade, { opacity: 0.2, ease: "power1.out", duration: 1 }, "<");
 
     }, sectionRef);
 
@@ -175,18 +159,13 @@ export default function ProjectsShowcaseVariant() {
 
       {/* 
         THE ANIMATED MASK CONTAINER 
-        This is the box that starts tiny, expands to 50vw/100vh on the left, and shrinks down.
+        A full-screen window clipped to a pill: it opens out, the ventures slide past, and it closes again.
       */}
-      <div 
+      <div
         ref={containerRef}
-        className="absolute top-1/2 left-1/2 overflow-hidden bg-[#0c0d0c] will-change-transform shadow-[30px_0_50px_rgba(0,0,0,0.5)] border-[#0c0d0c]/10 z-10"
-        // Starts as a tiny pill in the center
-        style={{
-          width: "250px", 
-          height: "100px", 
-          borderRadius: "100px",
-          transform: "translate(-50%, -50%)" 
-        }}
+        className="absolute inset-0 overflow-hidden bg-[#0c0d0c] will-change-[clip-path] z-10"
+        // Starts as a pill in the centre (GSAP takes over the clip on load)
+        style={{ clipPath: "inset(calc(50% - 50px) calc(50% - 125px) round 100px)" }}
       >
           {/* THE INTERNAL TRACK */}
           {/* 100vw wide panels */}
@@ -207,7 +186,7 @@ export default function ProjectsShowcaseVariant() {
                  />
                  
                  {/* Dark bottom-gradient overlay so the white title and body copy keep strong contrast */}
-                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
+                 <div className="pv-shade absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
 
                  {/* The Project Details overlay */}
                  {/* This physically fades in *after* the box expands or slides over it */}

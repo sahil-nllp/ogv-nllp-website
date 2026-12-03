@@ -27,53 +27,59 @@ export default function Hero() {
   const ctaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Pin the image container for the 200vh scroll distance
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        pin: imageContainerRef.current,
-        pinSpacing: false, // Don't add spacing, it's absolute
-      });
+    // Desktop: the video pins and grows across the 200vh hero while the headline scrolls past.
+    // Phones: a plain stacked layout (headline, video, paragraph), so nothing pins or scales.
+    const mm = gsap.matchMedia(containerRef);
+    mm.add({ desktop: '(min-width: 768px)', mobile: '(max-width: 767px)' }, (ctx) => {
+      const desktop = !!ctx.conditions?.desktop;
 
-      // Scale the outer wrapper of the image so the whole block gets bigger
-      gsap.to([imageRef.current, ctaRef.current], {
-        scale: 1.5,
-        ease: 'none',
-        scrollTrigger: {
+      if (desktop) {
+        // Pin the image container for the 200vh scroll distance
+        ScrollTrigger.create({
           trigger: containerRef.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true,
-        },
-      });
+          pin: imageContainerRef.current,
+          pinSpacing: false, // Don't add spacing, it's absolute
+        });
 
-      // Fade in the CTA over the lower part of the image as you scroll down
-      // Initial scale is 0.95 so it "pops" in slightly as it fades 
-      // (The above uniform scaling timeline handles its base 1 to 1.5 trajectory)
-      gsap.fromTo(ctaRef.current,
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          pointerEvents: 'auto',
+        // Scale the outer wrapper of the image so the whole block gets bigger
+        gsap.to([imageRef.current, ctaRef.current], {
+          scale: 1.5,
           ease: 'none',
           scrollTrigger: {
             trigger: containerRef.current,
-            start: 'top -5%',      // Wait until scrolled down 5%
-            end: 'top -20%',       // Fully visible quickly
+            start: 'top top',
+            end: 'bottom bottom',
             scrub: true,
+          },
+        });
+
+        // Fade in the CTA over the lower part of the image as you scroll down
+        gsap.fromTo(ctaRef.current,
+          { opacity: 0, y: 20 },
+          {
+            opacity: 1,
+            y: 0,
+            pointerEvents: 'auto',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: 'top -5%',      // Wait until scrolled down 5%
+              end: 'top -20%',       // Fully visible quickly
+              scrub: true,
+            }
           }
-        }
-      );
+        );
+      }
 
       // The about paragraph drifts in from the right as it enters the screen
       gsap.fromTo(aboutTextRef.current,
-        { opacity: 0, x: 80 },
+        { opacity: 0, x: desktop ? 80 : 0, y: desktop ? 0 : 24 },
         {
           opacity: 1,
           x: 0,
+          y: 0,
           ease: 'power1.out',
           scrollTrigger: {
             trigger: aboutTextRef.current,
@@ -98,36 +104,34 @@ export default function Hero() {
             stagger: 0.12,
             scrollTrigger: {
               trigger: aboutTextRef.current,
-              start: 'top 85%',    // begins as the paragraph rises into view
-              end: 'bottom 90%',   // fully lit by the time the hero finishes scrolling
+              start: desktop ? 'top 85%' : 'top 80%',
+              end: desktop ? 'bottom 90%' : 'bottom 70%',
               scrub: 0.6,
             }
           }
         );
       }
+    });
 
-    }, containerRef);
-
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[200vh] bg-[#0c0d0c] overflow-hidden" // The entire scrollable area
+      className="relative flex w-full flex-col bg-[#0c0d0c] overflow-hidden md:block md:h-[200vh]" // Desktop: the entire 200vh scrollable area; phones: a stacked column
     >
       
       {/* Pinned Left Image Container */}
       <div 
         ref={imageContainerRef}
-        className="absolute top-0 left-0 h-screen w-full md:w-1/2 flex items-center z-0 pointer-events-none"
-        style={{ paddingLeft: 'clamp(2.5rem, 15vw, 12rem)' }}
+        className="relative order-2 z-0 mt-10 w-full px-5 md:order-none md:mt-0 md:absolute md:top-0 md:left-0 md:flex md:h-screen md:w-1/2 md:items-center md:px-0 md:pl-[clamp(2.5rem,15vw,12rem)] md:pointer-events-none"
       >
-        <div className="relative flex items-center justify-center pointer-events-auto">
+        <div className="relative flex w-full items-center justify-center pointer-events-auto md:w-auto">
           {/* Main Image Base */}
           <div 
             ref={imageRef} 
-            className="w-[28vw] h-[58vh] flex-shrink-0 origin-center"
+            className="h-[min(56svh,520px)] w-full flex-shrink-0 origin-center md:h-[58vh] md:w-[28vw]"
             style={{ willChange: 'transform' }}
           >
             <div className="relative w-full h-full overflow-hidden rounded-2xl">
@@ -146,7 +150,7 @@ export default function Hero() {
           </div>
 
           {/* New Overlay CTA Button Wrapper (Isolates GSAP animation from CSS hover delays) */}
-          <div ref={ctaRef} className="absolute bottom-[10%] z-20 opacity-0 pointer-events-none origin-center" style={{ willChange: 'transform' }}>
+          <div ref={ctaRef} className="absolute bottom-[8%] z-20 origin-center md:bottom-[10%] md:opacity-0 md:pointer-events-none" style={{ willChange: 'transform' }}>
             <Link 
               href="/contact"
               className="flex items-center justify-center gap-3 px-6 md:px-8 py-3 md:py-4 rounded-full overflow-hidden border border-white/20 bg-black/40 backdrop-blur-md transition-all duration-500 hover:bg-black/60 hover:border-white/40 hover:scale-[1.05] group pointer-events-auto"
@@ -198,16 +202,16 @@ export default function Hero() {
 
       {/* Main Huge Text Overlay - Scrolls Naturally */}
       {/* Positioned at the top of the 200vh container, so it leaves the screen as you scroll down */}
-      <div className="absolute top-[50vh] -translate-y-1/2 left-1/2 w-1/2 pointer-events-none z-10 overflow-visible px-[3vw]">
+      <div className="relative order-1 z-10 w-full px-5 pt-36 pointer-events-none overflow-visible md:order-none md:absolute md:top-[50vh] md:left-1/2 md:w-1/2 md:-translate-y-1/2 md:px-[3vw] md:pt-0">
         <h1 ref={textRef} className="select-none">
-          <span className="block font-playfair text-[5vw] leading-[1.1] tracking-[-0.04em] font-bold custom-metallic-text scale-y-110 md:scale-y-100">
+          <span className="block font-playfair text-[13vw] leading-[1.02] tracking-[-0.04em] font-bold custom-metallic-text md:text-[5vw] md:leading-[1.1]">
             We plumb ideas into market ready ventures.
           </span>
         </h1>
       </div>
 
       {/* Scroll indicator - absolute positioned within the top 100vh */}
-      <div className="absolute top-[85vh] right-8 flex flex-col items-center gap-2 z-20 opacity-35">
+      <div className="absolute top-[85vh] right-8 hidden flex-col items-center gap-2 z-20 opacity-35 md:flex">
         <div className="w-[1px] h-16 bg-stone-400" />
         <span className="text-[9px] uppercase tracking-[0.2em] text-stone-400 font-medium rotate-90 origin-center translate-x-7">
           Scroll
@@ -216,12 +220,11 @@ export default function Hero() {
 
       {/* Right Column "About Context" - one paragraph centred in the second viewport (100vh to 200vh) */}
       <div
-        className="absolute top-0 right-0 w-full md:w-1/2 h-[200vh] flex flex-col justify-center z-10 pointer-events-auto px-[6vw] md:pl-[4vw] md:pr-[8vw]"
-        style={{ paddingTop: '100vh' }}
+        className="relative order-3 z-10 w-full px-5 py-24 pointer-events-auto md:order-none md:absolute md:top-0 md:right-0 md:flex md:h-[200vh] md:w-1/2 md:flex-col md:justify-center md:py-0 md:pt-[100vh] md:pl-[4vw] md:pr-[8vw]"
       >
         <div ref={aboutTextRef} className="max-w-3xl lg:max-w-4xl xl:max-w-5xl">
           {/* Font scales with both viewport width and height so the whole paragraph always fits the column */}
-          <p className="text-2xl md:text-[length:clamp(1.25rem,min(2.6vw,4.2vh),2.75rem)] leading-[1.25] text-[#e1e3de] font-serif tracking-wide text-pretty">
+          <p className="text-[1.4rem] md:text-[length:clamp(1.25rem,min(2.6vw,4.2vh),2.75rem)] leading-[1.25] text-[#e1e3de] font-serif tracking-wide text-pretty">
             {aboutWords.map(({ word, bold }, i) => (
               <span key={i}>
                 <span className={`about-word inline-block will-change-[opacity,transform]${bold ? ' font-extrabold' : ''}`}>{word}</span>
