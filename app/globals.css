@@ -259,3 +259,22 @@ body::-webkit-scrollbar {
   pointer-events: none;
   z-index: 3;
 }
+
+/* ── /expertise ──────────────────────────────────────────── */
+@keyframes ex-swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ex-swap { animation: ex-swap 480ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ex-line { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.ex-line { animation: ex-line 420ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ex-tool { 0% { border-color: rgb(225 227 222 / .1); } 30% { border-color: rgb(127 191 142 / .7); background-color: rgb(127 191 142 / .1); } 100% { border-color: rgb(225 227 222 / .1); } }
+.ex-tool { animation: ex-tool 1.4s ease both; }
+/* light travelling down a pipe; across it on large screens */
+.ex-pulse { left: -1px; width: 3px; height: 14px; top: -14px; animation: ex-down 1.8s cubic-bezier(.5,0,.5,1) infinite; }
+@keyframes ex-down { to { top: 100%; } }
+@keyframes ex-across { to { left: 100%; } }
+@media (min-width: 1024px) {
+  .ex-pulse { top: -1px; left: -16px; width: 16px; height: 3px; animation-name: ex-across; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-swap, .ex-line, .ex-tool { animation: none; }
+  .ex-pulse { animation: none; opacity: 0; }
+}

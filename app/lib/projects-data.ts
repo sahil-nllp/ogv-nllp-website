@@ -180,7 +180,7 @@ export const projectsData: Project[] = [
             'QA testing'
         ],
         tools: ['SaaS Development', 'Software Architecture'],
-        coverImage: 'https://images.unsplash.com/photo-1507925922893-ce382b6c7a1c?q=80&w=2574&auto=format&fit=crop', // Desk / Work
+        coverImage: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=2574&auto=format&fit=crop', // Workflow board
         link: '/ventures/efficiency-works'
     },
     {
@@ -228,7 +228,7 @@ export const projectsData: Project[] = [
             'Commercialisation'
         ],
         tools: ['Research Commercialisation', 'Talent Acquisition'],
-        coverImage: 'https://images.unsplash.com/photo-1587826315254-6dfebfce5a37?q=80&w=2670&auto=format&fit=crop', // Minerals / Science
+        coverImage: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=2670&auto=format&fit=crop', // Research lab
         link: '/ventures/nzimmr'
     },
     {
