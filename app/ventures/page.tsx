@@ -25,7 +25,7 @@ import ParticleText from '../components/ui/ParticleText';
 */
 
 type Track = 'clients' | 'products';
-type Orient = 'land' | 'port';
+type Orient = 'land' | 'port' | 'phone';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -70,13 +70,13 @@ const HUB_R = 74;
 const radiusOf = (p: Project) => 30 + 38 * Math.sqrt(sprintsOf(p) / MAX_SPRINTS);
 
 // Golden-angle spiral (biggest builds near the middle), then push overlapping nodes apart
-function packClients(cx: number, cy: number) {
+function packClients(cx: number, cy: number, rs = 1) {
   const order = projectsData.map((_, i) => i).sort((a, b) => sprintsOf(projectsData[b]) - sprintsOf(projectsData[a]));
   const pts: { x: number; y: number; r: number }[] = new Array(N);
   order.forEach((idx, k) => {
     const rr = 66 * Math.sqrt(k + 0.5);
     const th = k * 2.399963;
-    pts[idx] = { x: cx + Math.cos(th) * rr, y: cy + Math.sin(th) * rr, r: radiusOf(projectsData[idx]) };
+    pts[idx] = { x: cx + Math.cos(th) * rr * rs, y: cy + Math.sin(th) * rr * rs, r: radiusOf(projectsData[idx]) * rs };
   });
   for (let it = 0; it < 260; it++) {
     for (let a = 0; a < N; a++) {
@@ -86,7 +86,7 @@ function packClients(cx: number, cy: number) {
         let dx = B.x - A.x;
         let dy = B.y - A.y;
         const d = Math.hypot(dx, dy) || 0.01;
-        const min = A.r + B.r + 36;
+        const min = A.r + B.r + 36 * rs;
         if (d < min) {
           const push = (min - d) / 2;
           dx /= d;
@@ -114,7 +114,43 @@ function boxOf(items: { x0: number; y0: number; x1: number; y1: number }[], padB
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+// Phones: two equal halves around the hub, like the desktop split turned upright.
+// Clients as a compact cluster above, all four products as a 2 x 2 block below.
+function buildPhoneLayout(): Layout {
+  const w = 1000;
+  const packed = packClients(500, 0, 0.8);
+  const top = Math.min(...packed.map((P) => P.y - P.r));
+  const clients: CNode[] = projectsData.map((p, i) => ({ kind: 'client', id: p.id, p, ...packed[i], y: packed[i].y - top }));
+  const clusterH = Math.max(...clients.map((n) => n.y + n.r));
+  const hub = { x: 500, y: clusterH + 110 + HUB_R };
+
+  // Product rows sized so the lower half matches the cluster's height
+  const below = hub.y + HUB_R + 110;
+  const gap = 56;
+  const cardW = 430;
+  const shotH = Math.round(cardW * 0.625);
+  const devH = Math.max(150, Math.round(clusterH - shotH - gap));
+  const shots = productsData.filter((p) => p.image);
+  const rest = productsData.filter((p) => !p.image);
+  const colX = (i: number, n: number) => 500 + (i - (n - 1) / 2) * (cardW + 50);
+  const products: PNode[] = [
+    ...shots.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: shotH, x: colX(i, shots.length), y: below + shotH / 2 })),
+    ...rest.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: devH, x: colX(i, rest.length), y: below + shotH + gap + devH / 2 })),
+  ];
+
+  const cBoxes = clients.map((n) => ({ x0: n.x - n.r, y0: n.y - n.r, x1: n.x + n.r, y1: n.y + n.r }));
+  const pBoxes = products.map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 }));
+  const hubBox = { x0: hub.x - HUB_R, y0: hub.y - HUB_R, x1: hub.x + HUB_R, y1: hub.y + HUB_R };
+  const all = boxOf([...cBoxes, ...pBoxes, hubBox], 10);
+  return {
+    o: 'phone', w, h: all.y + all.h, hub,
+    nodes: [...clients, ...products],
+    box: { clients: boxOf(cBoxes, 16), products: boxOf(pBoxes, 16), all },
+  };
+}
+
 function buildLayout(o: Orient): Layout {
+  if (o === 'phone') return buildPhoneLayout();
   const land = o === 'land';
   const w = land ? 1600 : 1000;
   const h = land ? 1000 : 1560;
@@ -148,7 +184,7 @@ function buildLayout(o: Orient): Layout {
   };
 }
 
-const LAYOUTS: Record<Orient, Layout> = { land: buildLayout('land'), port: buildLayout('port') };
+const LAYOUTS: Record<Orient, Layout> = { land: buildLayout('land'), port: buildLayout('port'), phone: buildLayout('phone') };
 
 // Pipes: out of the hub, along a shared manifold, then across to the node, corners rounded
 const CORNER = 18;
@@ -174,6 +210,15 @@ function route(L: Layout, n: AnyNode, ox = 0, oy = 0) {
   const { hub } = L;
   const x = n.x + ox;
   const y = n.y + oy;
+  if (L.o === 'phone') {
+    if (n.kind === 'client') return pipeV(hub.x, hub.y - HUB_R, hub.y - HUB_R - 55, x, y + n.r);
+    const top = y - n.h / 2;
+    const ym = hub.y + HUB_R + 55;
+    const firstRow = top < ym + 120;
+    if (firstRow) return pipeV(hub.x, hub.y + HUB_R, ym, x, top);
+    // second row: a short dashed link down from the card above (what comes next on that line)
+    return `M${f(x)} ${f(top - 56)}V${f(top)}`;
+  }
   if (L.o === 'land') {
     return n.kind === 'client'
       ? pipeH(hub.x - HUB_R, hub.y, hub.x - HUB_R - 70, x + n.r, y)
@@ -187,6 +232,7 @@ function route(L: Layout, n: AnyNode, ox = 0, oy = 0) {
 // Room the overlays need, in screen pixels
 function insetsFor(o: Orient, focus: Track | null, cw: number) {
   const side = Math.max(16, cw * 0.04);
+  if (o === 'phone') return { l: 14, r: 14, t: 180, b: 190 };
   if (!focus) return o === 'land' ? { l: side, r: side, t: 215, b: 150 } : { l: side, r: side, t: 220, b: 190 };
   // landscape: the title takes a left column so the cluster can fill the rest
   return o === 'land' ? { l: Math.max(side, cw * 0.34), r: side, t: 120, b: 60 } : { l: side, r: side, t: 260, b: 110 };
@@ -228,6 +274,14 @@ export default function VenturesNetworkPage() {
 
   const other: Track | null = track === 'clients' ? 'products' : track === 'products' ? 'clients' : null;
 
+  // Phones: the hero's taps land on the directory, on the matching tab
+  const [phoneTab, setPhoneTab] = useState<Track>('clients');
+  const jump = useCallback((t: Track) => {
+    setPhoneTab(t);
+    const el = document.getElementById('directory');
+    if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 8, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }, []);
+
   return (
     <main className="vnet relative bg-[#0c0d0c] min-h-screen text-[#e1e3de] overflow-x-clip flex flex-col">
       <style>{`
@@ -259,10 +313,11 @@ export default function VenturesNetworkPage() {
         }
       `}</style>
 
-      <Network track={track} onChoose={choose} onOpen={setOpen} />
+      <Network track={track} onChoose={choose} onOpen={setOpen} onJump={jump} />
+      <PhoneDirectory tab={phoneTab} onTab={setPhoneTab} onOpen={setOpen} />
 
-      {track === 'clients' && <ClientLedger key="clients" onOpen={(id) => setOpen({ kind: 'client', id })} />}
-      {track === 'products' && <ProductLedger key="products" onOpen={(id) => setOpen({ kind: 'product', id })} />}
+      {track === 'clients' && <div className="hidden sm:block"><ClientLedger key="clients" onOpen={(id) => setOpen({ kind: 'client', id })} /></div>}
+      {track === 'products' && <div className="hidden sm:block"><ProductLedger key="products" onOpen={(id) => setOpen({ kind: 'product', id })} /></div>}
 
       {track !== null && other && (
         <section className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-[4vw] pb-24 md:pb-32">
@@ -306,7 +361,7 @@ export default function VenturesNetworkPage() {
 // The network stage
 // ─────────────────────────────────────────────
 
-function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (t: Track | null) => void; onOpen: (o: Open) => void }) {
+function Network({ track, onChoose, onOpen, onJump }: { track: Track | null; onChoose: (t: Track | null) => void; onOpen: (o: Open) => void; onJump: (t: Track) => void }) {
   const stageRef = useRef<HTMLElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -324,6 +379,7 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
   const [orient, setOrient] = useState<Orient | null>(null);
   const [hover, setHover] = useState<Track | null>(null);
   const L = useMemo(() => (orient ? LAYOUTS[orient] : null), [orient]);
+
 
   const apply = useCallback(() => {
     const w = worldRef.current;
@@ -356,7 +412,7 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
     const stage = stageRef.current;
     if (!stage) return;
     const ro = new ResizeObserver(() => {
-      const next: Orient = stage.clientWidth <= stage.clientHeight ? 'port' : 'land';
+      const next: Orient = stage.clientWidth < 640 ? 'phone' : stage.clientWidth <= stage.clientHeight ? 'port' : 'land';
       setOrient((o) => (o === next ? o : next));
       const lay = layoutRef.current;
       if (lay && lay.o === next) {
@@ -532,6 +588,7 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
           {L.nodes.map((n, k) => {
             const mine = track !== null && (n.kind === 'client' ? track === 'clients' : track === 'products');
             const act = () => {
+              if (orient === 'phone') return onJump(n.kind === 'client' ? 'clients' : 'products');
               if (mine) onOpen({ kind: n.kind, id: n.id });
               else onChoose(n.kind === 'client' ? 'clients' : 'products');
             };
@@ -615,7 +672,7 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
       )}
 
       {/* Overlays */}
-      {track === null ? (
+      {track === null || orient === 'phone' ? (
         <>
           <div key="ov-top" className="vn-fade pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col md:flex-row md:items-start justify-between gap-4 px-4 sm:px-6 md:px-[4vw] pt-28 md:pt-32">
             <h1 className="font-serif text-4xl md:text-6xl tracking-tighter leading-[0.95]">
@@ -630,7 +687,7 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
               <button
                 key={t}
                 type="button"
-                onClick={() => onChoose(t)}
+                onClick={() => (orient === 'phone' ? onJump(t) : onChoose(t))}
                 onPointerEnter={(e) => {
                   if (e.pointerType !== 'mouse') return;
                   hoverRef.current = t;
@@ -694,6 +751,116 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
 // ─────────────────────────────────────────────
 // Ledgers below the stage
 // ─────────────────────────────────────────────
+
+// ─────────────────────────────────────────────
+// Phones: the directory under the hero, two tabs of big tappable cards
+// ─────────────────────────────────────────────
+
+function PhoneDirectory({ tab, onTab, onOpen }: { tab: Track; onTab: (t: Track) => void; onOpen: (o: Open) => void }) {
+  const byBuild = [...projectsData].sort((a, b) => sprintsOf(b) - sprintsOf(a));
+  const shown = productsData.filter((p) => !p.placeholder);
+  const coming = productsData.filter((p) => p.placeholder);
+  // Switching tabs from deep in a list starts the new list at its top
+  const pick = (t: Track) => {
+    onTab(t);
+    const el = document.getElementById('directory');
+    if (el && el.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 8 });
+  };
+  return (
+    <section id="directory" aria-label="Ventures directory" className="relative z-10 w-full px-4 pb-20 sm:hidden">
+      {/* Sticky tabs, clear of the floating header */}
+      <div className="sticky top-[5.75rem] z-20 -mx-4 bg-[#0c0d0c]/85 px-4 py-3 backdrop-blur-md">
+        <div role="tablist" aria-label="Ventures" className="grid grid-cols-2 gap-1 rounded-full border border-[#e1e3de]/10 bg-[#e1e3de]/[0.04] p-1">
+          {(['clients', 'products'] as Track[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => pick(t)}
+              className={`rounded-full px-3 py-2.5 text-sm font-medium transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+                tab === t ? 'bg-[#e1e3de] text-[#0c0d0c]' : 'text-[#e1e3de]/65'
+              }`}
+            >
+              {TRACKS[t].name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-4 mb-5 text-sm text-[#e1e3de]/50 tabular-nums">{TRACKS[tab].meta}</p>
+
+      {tab === 'clients' ? (
+        <ul key="clients" className="vn-up grid grid-cols-2 gap-3">
+          {byBuild.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => onOpen({ kind: 'client', id: p.id })}
+                className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#e1e3de]/10 bg-[#141514] text-left outline-none active:scale-[0.98] transition-transform focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+              >
+                <Image src={p.coverImage} alt="" fill sizes="50vw" className="object-cover opacity-85" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#0c0d0c] via-[#0c0d0c]/45 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3">
+                  <span className="font-serif text-lg leading-tight tracking-tight">{p.name}</span>
+                  <span className="text-xs text-[#9fd3ab]">{p.industry}</span>
+                  <span className="text-[11px] text-[#e1e3de]/50 tabular-nums">{fmt(sprintsOf(p))} sprints</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div key="products" className="vn-up">
+        <ul className="flex flex-col gap-4">
+          {shown.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => onOpen({ kind: 'product', id: p.id })}
+                className="block w-full overflow-hidden rounded-2xl border border-[#e1e3de]/10 bg-[#141514] text-left outline-none active:scale-[0.99] transition-transform focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+              >
+                <span className={`relative block aspect-[16/10] w-full ${p.image ? '' : 'border-b border-dashed border-[#e1e3de]/15 bg-[#0c0d0c]'}`}>
+                  {p.image ? (
+                    <Image src={p.image} alt="" fill sizes="92vw" className="object-cover object-top" />
+                  ) : (
+                    <span className="absolute inset-0 grid place-items-center opacity-35">
+                      <AppWindow className="w-[55%]" />
+                    </span>
+                  )}
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0c0d0c]/80 px-2.5 py-1 text-xs backdrop-blur">
+                    <span className={`h-1.5 w-1.5 rounded-full ${p.stage === 'Live' ? 'bg-[#7fbf8e]' : p.stage === 'Pilot' ? 'bg-[#d8c46a]' : 'bg-[#e1e3de]/40'}`} />
+                    {p.stage}
+                  </span>
+                </span>
+                <span className="flex flex-col gap-1.5 p-4">
+                  <span className={`font-serif text-xl tracking-tight ${p.placeholder ? 'text-[#e1e3de]/50' : ''}`}>{p.placeholder ? 'In development' : p.name}</span>
+                  <span className="text-xs text-[#9fd3ab]">{p.area}</span>
+                  {!p.placeholder && <span className="text-sm leading-relaxed text-[#e1e3de]/60">{p.line}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {coming.length > 0 && (
+          <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="Products in development">
+            {coming.map((p) => (
+              <li key={p.id} className="flex aspect-[4/3] flex-col justify-between rounded-2xl border border-dashed border-[#e1e3de]/15 p-3.5">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#e1e3de]/55">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e1e3de]/40" />
+                  In development
+                </span>
+                <span className="opacity-30"><AppWindow className="w-[70%]" /></span>
+                <span className="text-xs text-[#e1e3de]/40">Not public yet</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function ClientLedger({ onOpen }: { onOpen: (id: string) => void }) {
   return (

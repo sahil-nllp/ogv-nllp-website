@@ -210,14 +210,6 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Scroll indicator - absolute positioned within the top 100vh */}
-      <div className="absolute top-[85vh] right-8 hidden flex-col items-center gap-2 z-20 opacity-35 md:flex">
-        <div className="w-[1px] h-16 bg-stone-400" />
-        <span className="text-[9px] uppercase tracking-[0.2em] text-stone-400 font-medium rotate-90 origin-center translate-x-7">
-          Scroll
-        </span>
-      </div>
-
       {/* Right Column "About Context" - one paragraph centred in the second viewport (100vh to 200vh) */}
       <div
         className="relative order-3 z-10 w-full px-5 py-24 pointer-events-auto md:order-none md:absolute md:top-0 md:right-0 md:flex md:h-[200vh] md:w-1/2 md:flex-col md:justify-center md:py-0 md:pt-[100vh] md:pl-[4vw] md:pr-[8vw]"

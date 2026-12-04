@@ -293,3 +293,13 @@ body::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
   .nav-sheet, .nav-sheet-item { animation: none; }
 }
+
+/* Browser autofill: keep our dark fields instead of the light blue/yellow fill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: #e1e3de;
+  caret-color: #e1e3de;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}

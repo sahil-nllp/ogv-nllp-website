@@ -121,14 +121,12 @@ export default function CtaRevealFooterVariant() {
                <span className="italic opacity-90">at scale.</span>
             </h2>
             
-             <a
-               href={siteConfig.whatsappUrl}
-               target="_blank"
-               rel="noopener noreferrer"
+             <Link
+               href="/contact"
                className="flex items-center gap-4 px-6 py-3 border border-[#0c0d0c]/30 rounded-full text-[10px] md:text-xs uppercase tracking-[0.2em] hover:bg-[#0c0d0c] hover:text-[#e1e3de] transition-all duration-500 pointer-events-auto mt-4"
              >
                 Write to us, we reply quickly <span className="text-lg leading-none">→</span>
-             </a>
+             </Link>
           </div>
 
           {/* The Splitting Text */}
@@ -149,12 +147,10 @@ export default function CtaRevealFooterVariant() {
            {/* Top Grid Area */}
            <div ref={topGridRef} className="relative z-10 w-full px-8 md:px-16 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-4 text-[#e1e3de]">
               
-              {/* Let's Talk Section: opens OGV's WhatsApp chat */}
+              {/* Let's Talk Section: opens the contact page */}
               <div className="md:col-span-8 flex flex-col items-start justify-start">
-                 <a
-                   href={siteConfig.whatsappUrl}
-                   target="_blank"
-                   rel="noopener noreferrer"
+                 <Link
+                   href="/contact"
                    className="group font-serif text-5xl md:text-7xl mb-6 tracking-tighter inline-flex items-baseline gap-4 transition-opacity duration-500 hover:opacity-100 opacity-90"
                  >
                    <span>
@@ -162,7 +158,7 @@ export default function CtaRevealFooterVariant() {
                      <span className="bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat bg-left-bottom bg-[length:0%_2px] group-hover:bg-[length:100%_2px] transition-[background-size] duration-500 ease-out pb-1">talk.</span>
                    </span>
                    <span className="text-2xl md:text-4xl -rotate-45 transition-transform duration-500 group-hover:rotate-0 group-hover:translate-x-1">→</span>
-                 </a>
+                 </Link>
                  <a href={`mailto:${siteConfig.contactEmail}`} className="text-xs md:text-sm tracking-widest uppercase border-b border-[#e1e3de]/30 pb-1 hover:border-[#e1e3de] transition-colors">
                    {siteConfig.contactEmail}
                  </a>

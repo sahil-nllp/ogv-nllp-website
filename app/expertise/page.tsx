@@ -35,14 +35,16 @@ export default function ExpertisePage() {
             Found your <span className="italic font-light opacity-90">leak?</span>
           </h2>
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={siteConfig.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e1e3de]/15 px-6 py-3.5 text-sm font-medium transition-[border-color,transform] duration-300 hover:border-[#e1e3de]/40 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
-            >
-              Message us on WhatsApp
-            </a>
+            {siteConfig.whatsappNumber && (
+              <a
+                href={siteConfig.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#e1e3de]/15 px-6 py-3.5 text-sm font-medium transition-[border-color,transform] duration-300 hover:border-[#e1e3de]/40 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+              >
+                Message us on WhatsApp
+              </a>
+            )}
             <Link
               href="/contact"
               className="group inline-flex items-center gap-2 rounded-xl bg-[#e1e3de] px-6 py-3.5 text-sm font-medium text-[#0c0d0c] transition-[background-color,transform] duration-300 hover:bg-white active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d0c]"

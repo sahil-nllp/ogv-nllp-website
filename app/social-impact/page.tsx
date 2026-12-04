@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import Footer from '../components/Footer';
-import { siteConfig } from '../lib/site-config';
+import EmailVerifyCode, { EmailVerifyBadge, useEmailVerification, useFormSubmit } from '../components/forms/EmailVerify';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -165,41 +165,6 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-function buildEmailBody(values: FormValues): string {
-  const orNone = (v: string) => v.trim() || 'Not provided';
-  return [
-    'SOCIAL IMPACT APPLICATION — OGV',
-    '',
-    '1. FOUNDER NAME & CONTACT DETAILS',
-    `Full Name: ${values.fullName.trim()}`,
-    `Email: ${values.email.trim()}`,
-    `Phone / WhatsApp: ${orNone(values.phone)}`,
-    '',
-    '2. TYPE OF VENTURE',
-    values.ventureType,
-    '',
-    '3. SUPPORT PATHWAY REQUESTED',
-    values.pathway,
-    '',
-    '4. WHAT PROBLEM ARE YOU ADDRESSING?',
-    values.problem.trim(),
-    '',
-    '5. SOCIETAL IMPACT',
-    values.impact.trim(),
-    '',
-    '6. BRIEF WORK & BACKGROUND HISTORY',
-    orNone(values.background),
-    `LinkedIn: ${values.linkedin.trim() ? normaliseUrl(values.linkedin) : 'Not provided'}`,
-  ].join('\n');
-}
-
-function buildMailto(values: FormValues): string {
-  const subject = `Social Impact Application — ${values.fullName.trim()}`;
-  return `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-    buildEmailBody(values),
-  )}`;
-}
-
 // The form runs in three short steps; each lists the fields it validates before moving on.
 const steps: { id: string; title: string; hint: string; fields: FieldName[] }[] = [
   { id: 'you', title: 'About you', hint: 'Name and how to reach you', fields: ['fullName', 'email', 'phone', 'linkedin'] },
@@ -317,9 +282,12 @@ export default function SocialImpactPage() {
   const stepMoved = useRef(false);
 
   const [values, setValues] = useState<FormValues>(initialValues);
+  const verify = useEmailVerification(values.email);
+  const form = useFormSubmit('impact');
+  const submitted = form.done;
   const [errors, setErrors] = useState<FormErrors>({});
   const [attempted, setAttempted] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [website, setWebsite] = useState(''); // honeypot
   const [step, setStep] = useState(0);
   const [maxStep, setMaxStep] = useState(0);
   const isLastStep = step === steps.length - 1;
@@ -442,6 +410,11 @@ export default function SocialImpactPage() {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const all = validate(values);
+    // The email must be verified (inline, with the emailed code) before leaving the first step
+    if (!all.email && !verify.verified) {
+      all.email = 'Please verify your email: enter the code we emailed you.';
+      if (verify.status === 'idle') verify.sendCode();
+    }
     const stepErrors = pickErrors(all, steps[step].fields);
     if (Object.keys(stepErrors).length) return showErrors(stepErrors);
 
@@ -455,16 +428,32 @@ export default function SocialImpactPage() {
       return;
     }
 
-    window.location.assign(buildMailto(values));
-    setSubmitted(true);
+    if (form.busy) return;
+    form.submit(
+      {
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        linkedin: values.linkedin.trim() ? normaliseUrl(values.linkedin) : '',
+        ventureType: values.ventureType,
+        pathway: values.pathway,
+        problem: values.problem,
+        impact: values.impact,
+        background: values.background,
+      },
+      verify.proof,
+      website,
+    );
   };
 
-  const errorCount = Object.keys(errors).length;
+  // A "please verify" error stops counting the moment the email is verified
+  const verifyCleared = verify.verified && !!errors.email?.startsWith('Please verify');
+  const errorCount = Object.keys(errors).length - (verifyCleared ? 1 : 0);
 
   // Helpers for text inputs/textareas
   const describedBy = (name: FieldName, hintId?: string) =>
     [hintId, errors[name] ? `si-${name}-error` : undefined].filter(Boolean).join(' ') || undefined;
-  const fieldClass = (name: FieldName) => `${inputBase} ${errors[name] ? inputBad : inputOk}`;
+  const fieldClass = (name: FieldName) => `${inputBase} ${errors[name] && !(name === 'email' && verifyCleared) ? inputBad : inputOk}`;
 
   return (
     <main
@@ -685,41 +674,27 @@ export default function SocialImpactPage() {
               {submitted ? (
                 <div role="status" aria-live="polite" className="flex flex-col gap-6 py-4">
                   <span className="self-start rounded-full border border-emerald-400/25 bg-emerald-400/[0.06] px-3 py-1 text-xs text-emerald-200/90">
-                    Application drafted
+                    Application received
                   </span>
                   <h3
                     ref={confirmationRef}
                     tabIndex={-1}
                     className="font-serif text-3xl md:text-4xl tracking-tight leading-tight outline-none"
                   >
-                    <span className="italic font-light opacity-90">Almost there,</span> {values.fullName.trim()}.
+                    <span className="italic font-light opacity-90">Thank you,</span> {values.fullName.trim().split(/\s+/)[0]}.
                   </h3>
                   <p className="text-base md:text-lg text-[#e1e3de]/70 leading-relaxed">
-                    We’ve opened your email client with your application pre-filled and addressed to{' '}
-                    <span className="text-[#e1e3de]">{siteConfig.contactEmail}</span>. Please review it and press
-                    send from there to complete your submission.
+                    Your email is confirmed and your application is with the OGV team. We&apos;ll reply to{' '}
+                    <span className="text-[#e1e3de] break-all">{values.email.trim()}</span>; a receipt is already in your inbox.
                   </p>
-                  <p className="text-sm text-[#e1e3de]/50 leading-relaxed">
-                    If your email client didn’t open, use the button below to try again, or email us directly at{' '}
-                    <a
-                      href={`mailto:${siteConfig.contactEmail}`}
-                      className="underline underline-offset-4 decoration-[#e1e3de]/30 hover:text-[#e1e3de] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 rounded-sm"
-                    >
-                      {siteConfig.contactEmail}
-                    </a>
-                    .
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                    <a href={buildMailto(values)} className={btnPrimary}>
-                      Reopen email
-                    </a>
-                    <button type="button" onClick={() => setSubmitted(false)} className={btnGhost}>
-                      Edit application
-                    </button>
-                  </div>
                 </div>
               ) : (
-                <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-10">
+                <form noValidate onSubmit={handleSubmit} aria-busy={form.busy} className="flex flex-col gap-10">
+                  {/* Honeypot: hidden from people, filled in by bots */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label htmlFor="si-website">Website</label>
+                    <input id="si-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                  </div>
                   {/* Step header: segmented progress, with the step's name */}
                   <div className="flex flex-col gap-5">
                     <div className="grid grid-cols-3 gap-2" aria-hidden="true">
@@ -775,6 +750,7 @@ export default function SocialImpactPage() {
                               Email
                               <RequiredTag />
                             </label>
+                            <div className="relative">
                             <input
                               id="si-email"
                               name="email"
@@ -784,11 +760,15 @@ export default function SocialImpactPage() {
                               required
                               value={values.email}
                               onChange={(e) => setField('email', e.target.value)}
+                              onBlur={verify.onEmailBlur}
                               aria-invalid={errors.email ? true : undefined}
                               aria-describedby={describedBy('email')}
-                              className={fieldClass('email')}
+                              className={`${fieldClass('email')} pr-28`}
                             />
-                            <FieldError id="si-email-error" message={errors.email} />
+                              <EmailVerifyBadge v={verify} right="right-3" />
+                            </div>
+                            <FieldError id="si-email-error" message={verifyCleared ? undefined : errors.email} />
+                            <EmailVerifyCode v={verify} email={values.email} id="si-email" />
                           </div>
 
                           <div>
@@ -936,14 +916,19 @@ export default function SocialImpactPage() {
                         above.
                       </p>
                     )}
+                    {form.error && (
+                      <p role="alert" className="text-sm text-rose-300">
+                        {form.error}
+                      </p>
+                    )}
                     <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3">
                       {step > 0 && (
                         <button type="button" onClick={() => goToStep(step - 1)} className={btnGhost}>
                           <span aria-hidden="true">←</span> Back
                         </button>
                       )}
-                      <button type="submit" className={`${btnPrimary} sm:ml-auto group`}>
-                        {isLastStep ? 'Submit impact application' : 'Continue'}
+                      <button type="submit" disabled={form.busy} className={`${btnPrimary} sm:ml-auto group disabled:opacity-60`}>
+                        {isLastStep ? (form.busy ? 'Sending…' : 'Submit impact application') : 'Continue'}
                         <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
                           →
                         </span>
@@ -951,7 +936,7 @@ export default function SocialImpactPage() {
                     </div>
                     {isLastStep && (
                       <p className="text-xs text-[#e1e3de]/40 sm:text-right">
-                        Submitting opens your email client with your application ready to send.
+                        Your application goes straight to the OGV team.
                       </p>
                     )}
                   </div>

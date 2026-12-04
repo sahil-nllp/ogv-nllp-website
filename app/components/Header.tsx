@@ -99,17 +99,15 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Right: primary WhatsApp contact, plus the menu button on mobile */}
+          {/* Right: the contact page, plus the menu button on mobile */}
           <div className="flex flex-shrink-0 items-center gap-1.5 z-20">
-            <a
-              href={siteConfig.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/contact"
               className="flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-[#0c0d0c] group-[.theme-light]/header:text-[#e1e3de] bg-[#e1e3de] group-[.theme-light]/header:bg-[#0c0d0c] font-bold rounded-full hover:scale-105 active:scale-95 transition-all duration-700 px-6 py-2.5 md:px-8 md:py-3.5"
               style={{ letterSpacing: '0.2em' }} // letter spacing forces right gap
             >
-              <span style={{ transform: 'translateX(2px)' }}>ENGAGE</span>
-            </a>
+              <span style={{ transform: 'translateX(2px)' }}>CONTACT</span>
+            </Link>
             <button
               ref={menuButtonRef}
               type="button"
@@ -162,8 +160,23 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       className="nav-sheet fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#0c0d0c] text-[#e1e3de] md:hidden"
     >
       <div className="mx-auto mt-8 flex w-[92%] items-center justify-between rounded-full border border-[#e1e3de]/10 bg-[#e1e3de]/5 px-2 py-2">
-        <Link href="/" onClick={onClose} className="pl-4 text-xl font-extrabold tracking-tight">
-          {siteConfig.name}
+        <Link href="/" onClick={onClose} aria-label={`${siteConfig.name} home`} className="pl-4 text-xl font-extrabold tracking-tight">
+          {/* Same dotted wordmark as the header bar; the sheet is always dark, so the ink is fixed */}
+          <span className="relative inline-block">
+            <span aria-hidden="true" className="invisible">{siteConfig.name}</span>
+            <ParticleText
+              text={siteConfig.name}
+              width={112}
+              height={56}
+              fontSize={20}
+              letterSpacing="-0.025em"
+              step={1.1}
+              dot={0.5}
+              repel={15}
+              color="rgb(225, 227, 222)"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            />
+          </span>
         </Link>
         <button
           ref={closeRef}
@@ -214,15 +227,17 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
           Start a venture
           <span aria-hidden="true">→</span>
         </Link>
-        <a
-          href={siteConfig.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between rounded-2xl border border-[#e1e3de]/15 px-6 py-4 text-sm font-medium active:scale-[0.98] transition-transform"
-        >
-          Message us on WhatsApp
-          <span aria-hidden="true">↗</span>
-        </a>
+        {siteConfig.whatsappNumber && (
+          <a
+            href={siteConfig.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between rounded-2xl border border-[#e1e3de]/15 px-6 py-4 text-sm font-medium active:scale-[0.98] transition-transform"
+          >
+            Message us on WhatsApp
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </div>
   );
