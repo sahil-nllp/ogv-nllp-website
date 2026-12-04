@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
 import { navLinks, siteConfig } from '../lib/site-config';
+import HalftoneWord from './ui/HalftoneWord';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,8 @@ export default function CtaRevealFooterVariant() {
   
   const footerWrapRef = useRef<HTMLElement>(null);
   const footerInnerRef = useRef<HTMLDivElement>(null);
+  const topGridRef = useRef<HTMLDivElement>(null);
+  const legalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -89,7 +92,7 @@ export default function CtaRevealFooterVariant() {
           scrollTrigger: {
             trigger: footerWrapRef.current,
             start: "top bottom", // Start mapping when the top of the footer wrapper enters the bottom of screen
-            end: "top top",     // Finish mapping exactly when the footer meets the top of the screen perfectly
+            end: "bottom bottom", // Finish at the very bottom of the page (a 75vh footer never reaches the top)
             scrub: true,
           }
         }
@@ -141,10 +144,10 @@ export default function CtaRevealFooterVariant() {
       <footer ref={footerWrapRef} className="relative w-full h-[75vh] bg-[#0c0d0c] z-10 overflow-hidden flex flex-col justify-between">
         
         {/* We animate this inner container to create the parallax curtain effect */}
-        <div ref={footerInnerRef} className="absolute inset-0 w-full h-full flex flex-col justify-between pt-16 md:pt-20 pb-8 will-change-transform">
+        <div ref={footerInnerRef} className="absolute inset-0 w-full h-full flex flex-col justify-between pt-16 md:pt-20 pb-6 will-change-transform">
            
            {/* Top Grid Area */}
-           <div className="relative z-10 w-full px-8 md:px-16 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-4 text-[#e1e3de]">
+           <div ref={topGridRef} className="relative z-10 w-full px-8 md:px-16 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-4 text-[#e1e3de]">
               
               {/* Let's Talk Section: opens OGV's WhatsApp chat */}
               <div className="md:col-span-8 flex flex-col items-start justify-start">
@@ -176,18 +179,20 @@ export default function CtaRevealFooterVariant() {
               </div>
            </div>
 
-           {/* Enormous Background Text Anchored to Bottom */}
-           <div className="absolute bottom-0 left-0 w-full overflow-hidden flex items-end justify-center pointer-events-none select-none translate-y-[28%] z-0">
-              <h1 
-                className="font-extrabold text-[#e1e3de] opacity-[0.03] whitespace-nowrap leading-[0.75]"
-                style={{ fontSize: "19vw", letterSpacing: "-0.02em" }}
-              >
-                 OGV
-              </h1>
-           </div>
+           {/* Enormous OGV fitted between the links and the legal bar, set as a halftone over the whole footer: the pointer is a lens, light flows
+               through the letters every few seconds, and a click drops a ripple */}
+           <HalftoneWord
+              text={siteConfig.name}
+              sizeOfWidth={0.27}
+              sizeOfWidthNarrow={0.4}
+              topGuard={topGridRef}
+              bottomGuard={legalRef}
+              gap={14}
+              className="absolute inset-0 w-full h-full select-none z-0"
+           />
 
            {/* Bottom Legal Bar */}
-           <div className="relative z-10 w-full px-8 md:px-16 flex flex-col md:flex-row justify-between items-center gap-4 text-[#e1e3de]/40 font-mono text-[9px] uppercase tracking-widest pt-8 mt-auto border-t border-[#e1e3de]/10">
+           <div ref={legalRef} className="relative z-10 w-full px-8 md:px-16 flex flex-col md:flex-row justify-between items-center gap-4 text-[#e1e3de]/40 font-mono text-[9px] uppercase tracking-widest pt-6 mt-auto border-t border-[#e1e3de]/10">
               <p>© {new Date().getFullYear()} OGV. All rights reserved.</p>
               <div className="flex gap-8">
                  <a href="#" className="hover:text-[#e1e3de] transition-colors">Privacy Policy</a>

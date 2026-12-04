@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
 import clsx from 'clsx';
 import { navLinks, siteConfig } from '../lib/site-config';
+import ParticleText from './ui/ParticleText';
 
 function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -43,9 +44,24 @@ export default function Header() {
           {/* Brand Logo */}
           <Link
             href="/"
-            className="text-[#e1e3de] group-[.theme-light]/header:text-[#0c0d0c] font-extrabold tracking-tight text-xl hover:opacity-70 transition-colors duration-700 pl-4 md:pl-6"
+            aria-label={`${siteConfig.name} home`}
+            className="text-[#e1e3de] group-[.theme-light]/header:text-[#0c0d0c] font-extrabold tracking-tight text-xl transition-colors duration-700 pl-4 md:pl-6 outline-none rounded-full focus-visible:ring-2 focus-visible:ring-emerald-400/60"
           >
-            {siteConfig.name}
+            {/* The wordmark in dots: the hidden text keeps the header's size, the canvas draws over it */}
+            <span className="relative inline-block">
+              <span aria-hidden="true" className="invisible">{siteConfig.name}</span>
+              <ParticleText
+                text={siteConfig.name}
+                width={112}
+                height={56}
+                fontSize={20}
+                letterSpacing="-0.025em"
+                step={1.1}
+                dot={0.5}
+                repel={15}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              />
+            </span>
           </Link>
 
           {/* Center Navigation Links - Hidden on Mobile (the menu sheet below takes over) */}

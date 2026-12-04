@@ -9,6 +9,7 @@ import { projectsData, type Project } from '../lib/projects-data';
 import { productsData, type Product } from '../lib/ventures-products';
 import Footer from '../components/Footer';
 import AppWindow from '../components/ventures/AppWindow';
+import ParticleText from '../components/ui/ParticleText';
 
 /*
   /ventures: "the network".
@@ -65,7 +66,7 @@ type PNode = { kind: 'product'; id: string; x: number; y: number; w: number; h: 
 type AnyNode = CNode | PNode;
 type Layout = { o: Orient; w: number; h: number; hub: { x: number; y: number }; nodes: AnyNode[]; box: Record<Track | 'all', Box> };
 
-const HUB_R = 58;
+const HUB_R = 74;
 const radiusOf = (p: Project) => 30 + 38 * Math.sqrt(sprintsOf(p) / MAX_SPRINTS);
 
 // Golden-angle spiral (biggest builds near the middle), then push overlapping nodes apart
@@ -508,9 +509,24 @@ function Network({ track, onChoose, onOpen }: { track: Track | null; onChoose: (
             <span className="vn-ring absolute inset-0 rounded-full border border-[#7fbf8e]/50" />
             <span className="vn-ring absolute inset-0 rounded-full border border-[#7fbf8e]/50" style={{ animationDelay: '1.2s' }} />
             <span className="vn-spin absolute -inset-3 rounded-full border border-dashed border-[#e1e3de]/20" />
-            <span className="vn-pop relative grid h-full w-full place-items-center rounded-full border border-[#e1e3de]/20 bg-[#141514] text-[26px] font-extrabold tracking-tight shadow-[0_0_60px_-10px_rgb(127_191_142/0.35)]">
-              OGV
-            </span>
+            <span className="vn-pop absolute inset-0 rounded-full border border-[#e1e3de]/20 bg-[#141514] shadow-[0_0_60px_-10px_rgb(127_191_142/0.35)]" />
+            {/* OGV in dots: it assembles on load, scatters from the pointer and springs back */}
+            <ParticleText
+              text="OGV"
+              width={Math.round(HUB_R * 4.4)}
+              height={Math.round(HUB_R * 4.4)}
+              fitWidth={HUB_R * 1.72}
+              step={HUB_R / 38}
+              dot={HUB_R / 105}
+              repel={HUB_R * 0.52}
+              stars={90}
+              starMin={0.16}
+              starMax={0.95}
+              twinkle
+              burst={HUB_R}
+              color="rgb(225, 227, 222)"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            />
           </div>
 
           {L.nodes.map((n, k) => {
