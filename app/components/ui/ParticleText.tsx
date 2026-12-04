@@ -131,8 +131,10 @@ export default function ParticleText({
           star: true,
         });
       }
+      // While the landing intro plays, its word lands on this logo, so start already formed
+      const landing = document.documentElement.hasAttribute('data-intro');
       for (const d of next) {
-        if (reduce) {
+        if (reduce || landing) {
           d.x = d.tx;
           d.y = d.ty;
         } else {

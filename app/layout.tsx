@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import Header from "./components/Header";
+import IntroLoader, { INTRO_SCRIPT } from "./components/IntroLoader";
 import { SmoothCursor } from "./components/ui/smooth-cursor";
 import ScrollProgressBar from "./components/ScrollProgressBar";
 import { siteConfig } from "./lib/site-config";
@@ -37,10 +38,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-AU">
+    <html lang="en-AU" suppressHydrationWarning>
       <body
         className={`${plusJakartaSans.variable} antialiased selection:bg-stone-800 selection:text-white`}
       >
+        {/* Decides before first paint whether the landing intro plays (sets <html data-intro>) */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <IntroLoader />
         <SmoothCursor />
         <ScrollProgressBar />
         <Header />

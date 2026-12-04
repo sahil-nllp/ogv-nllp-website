@@ -47,8 +47,9 @@ export default function Header() {
             aria-label={`${siteConfig.name} home`}
             className="text-[#e1e3de] group-[.theme-light]/header:text-[#0c0d0c] font-extrabold tracking-tight text-xl transition-colors duration-700 pl-4 md:pl-6 outline-none rounded-full focus-visible:ring-2 focus-visible:ring-emerald-400/60"
           >
-            {/* The wordmark in dots: the hidden text keeps the header's size, the canvas draws over it */}
-            <span className="relative inline-block">
+            {/* The wordmark in dots: the hidden text keeps the header's size, the canvas draws over it.
+                The landing intro flies its word into this spot (data-intro-target). */}
+            <span data-intro-target className="relative inline-block">
               <span aria-hidden="true" className="invisible">{siteConfig.name}</span>
               <ParticleText
                 text={siteConfig.name}

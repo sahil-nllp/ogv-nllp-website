@@ -303,3 +303,27 @@ textarea:-webkit-autofill {
   caret-color: #e1e3de;
   transition: background-color 600000s 0s, color 600000s 0s;
 }
+
+/* Landing intro (IntroLoader): shown only while <html data-intro> is set, before first paint */
+#ogv-intro {
+  display: none;
+}
+html[data-intro] #ogv-intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #0c0d0c;
+  pointer-events: none;
+  /* Failsafe: if the script never runs, the overlay still gets out of the way */
+  animation: ogv-intro-failsafe 0.4s ease 4s forwards;
+}
+@keyframes ogv-intro-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+[data-intro-target] canvas {
+  transition: opacity 0.25s ease;
+}
+html[data-intro] [data-intro-target] canvas {
+  opacity: 0;
+}
