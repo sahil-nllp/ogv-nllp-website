@@ -54,6 +54,15 @@ const impactVentures = [
     copy: 'Deploying a trauma-informed advocacy platform and memoir launch hub—complete with integrated crisis-support signposting and instant Quick Exit safety architecture for domestic violence awareness.',
     shot: '/assets/impact/dee-doe.webp',
   },
+  {
+    id: '04',
+    tag: 'Public safety',
+    title: 'Argus Tradecraft',
+    url: 'https://argustradecraft.com.au/',
+    domain: 'argustradecraft.com.au',
+    copy: 'Plumbing the secure digital front door for an Australian OSINT training venture—equipping national security, law enforcement and investigative teams to geolocate imagery without ever exposing sensitive material, backed by sovereign-hosted sessions and government-ready procurement.',
+    shot: '/assets/impact/argus-tradecraft.webp',
+  },
 ];
 
 const ventureTypes = [
@@ -533,7 +542,7 @@ export default function SocialImpactPage() {
             </h2>
           </div>
 
-          <div ref={venturesGridRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+          <div ref={venturesGridRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
             {impactVentures.map((v) => (
               <a
                 key={v.id}
@@ -560,13 +569,13 @@ export default function SocialImpactPage() {
                       src={v.shot}
                       alt={`The ${v.title} homepage at ${v.domain}`}
                       fill
-                      sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 92vw"
+                      sizes="(min-width: 1280px) 23vw, (min-width: 768px) 46vw, 92vw"
                       className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                     />
                   </div>
                 </div>
 
-                <div className="relative z-10 flex flex-col flex-1 p-8 md:p-10 gap-4">
+                <div className="relative z-10 flex flex-col flex-1 p-8 md:p-10 xl:p-8 gap-4">
                   <span className="self-start rounded-full border border-emerald-400/25 bg-emerald-400/[0.06] px-3 py-1 text-xs text-emerald-200/90">
                     {v.tag}
                   </span>
