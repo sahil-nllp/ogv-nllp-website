@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import Header from "./components/Header";
@@ -9,10 +9,13 @@ import ScrollProgressBar from "./components/ScrollProgressBar";
 import { siteConfig } from "./lib/site-config";
 import { JsonLd, organizationLd, pageMetadata } from "./lib/seo";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+// Plus Jakarta Sans (latin, variable 200-800), served from this repo rather than fetched from Google
+// at build time: Google's font URLs changed shape and broke Vercel builds in a fresh project.
+const plusJakartaSans = localFont({
+  src: "./fonts/PlusJakartaSans-latin-variable.woff2",
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: "200 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
