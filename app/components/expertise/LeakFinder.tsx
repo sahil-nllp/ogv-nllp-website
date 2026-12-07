@@ -99,7 +99,7 @@ export default function LeakFinder() {
                 <span className="text-xs text-[#e1e3de]/60">Where we did it</span>
                 <p className="mt-1 font-serif text-3xl tracking-tight">{proof.name}</p>
                 <p className="mt-1 text-sm text-[#e1e3de]/70">
-                  {proof.outcome} · {sprintsOf(proof)} sprints
+                  {proof.outcome}{sprintsOf(proof) > 0 && ` · ${sprintsOf(proof)} sprints`}
                 </p>
               </div>
             </div>

@@ -135,7 +135,7 @@ function Chapter({ d, i }: { d: Discipline; i: number }) {
               <div className="absolute inset-x-0 bottom-0 p-3.5 md:p-4">
                 <p className="font-serif text-lg md:text-xl tracking-tight leading-tight">{p.name}</p>
                 <p className="mt-0.5 text-xs text-[#e1e3de]/65">
-                  {p.industry} · {sprintsOf(p)} sprints
+                  {p.industry}{sprintsOf(p) > 0 && ` · ${sprintsOf(p)} sprints`}
                 </p>
               </div>
             </div>

@@ -36,10 +36,16 @@ const f = (n: number) => n.toFixed(1);
 // What the data says
 // ─────────────────────────────────────────────
 
-const sprintsOf = (p: Project) => parseFloat(p.duration) || 0;
-const daysOf = (p: Project) => Number(p.duration.match(/\((\d+)\s*days?\)/i)?.[1] ?? 0);
+const sprintsOf = (p: Project) => parseFloat(p.duration ?? '') || 0;
+const daysOf = (p: Project) => Number(p.duration?.match(/\((\d+)\s*days?\)/i)?.[1] ?? 0);
+const hasSprints = (p: Project) => sprintsOf(p) > 0;
+const sprintText = (p: Project) => (hasSprints(p) ? `${fmt(sprintsOf(p))} sprints` : 'Sprints TBC');
 const N = projectsData.length;
 const MAX_SPRINTS = Math.max(...projectsData.map(sprintsOf));
+// Builds without a confirmed sprint count are sized like the middle build, not the smallest
+const KNOWN = projectsData.filter(hasSprints).map(sprintsOf).sort((a, b) => a - b);
+const MID_SPRINTS = KNOWN.length ? KNOWN[Math.floor(KNOWN.length / 2)] : 1;
+const sizeOf = (p: Project) => (hasSprints(p) ? sprintsOf(p) : MID_SPRINTS);
 const TOTAL_SPRINTS = Math.round(projectsData.reduce((n, p) => n + sprintsOf(p), 0));
 const TOTAL_DAYS = projectsData.reduce((n, p) => n + daysOf(p), 0);
 const LONGEST = projectsData.reduce((a, b) => (sprintsOf(b) > sprintsOf(a) ? b : a));
@@ -67,11 +73,11 @@ type AnyNode = CNode | PNode;
 type Layout = { o: Orient; w: number; h: number; hub: { x: number; y: number }; nodes: AnyNode[]; box: Record<Track | 'all', Box> };
 
 const HUB_R = 74;
-const radiusOf = (p: Project) => 30 + 38 * Math.sqrt(sprintsOf(p) / MAX_SPRINTS);
+const radiusOf = (p: Project) => 30 + 38 * Math.sqrt(sizeOf(p) / MAX_SPRINTS);
 
 // Golden-angle spiral (biggest builds near the middle), then push overlapping nodes apart
 function packClients(cx: number, cy: number, rs = 1) {
-  const order = projectsData.map((_, i) => i).sort((a, b) => sprintsOf(projectsData[b]) - sprintsOf(projectsData[a]));
+  const order = projectsData.map((_, i) => i).sort((a, b) => sizeOf(projectsData[b]) - sizeOf(projectsData[a]));
   const pts: { x: number; y: number; r: number }[] = new Array(N);
   order.forEach((idx, k) => {
     const rr = 66 * Math.sqrt(k + 0.5);
@@ -114,6 +120,12 @@ function boxOf(items: { x0: number; y0: number; x1: number; y1: number }[], padB
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+// The product list split in two, in order: the first half takes the line nearest the hub
+const productHalves = (): [Product[], Product[]] => {
+  const half = Math.ceil(productsData.length / 2);
+  return [productsData.slice(0, half), productsData.slice(half)];
+};
+
 // Phones: two equal halves around the hub, like the desktop split turned upright.
 // Clients as a compact cluster above, all four products as a 2 x 2 block below.
 function buildPhoneLayout(): Layout {
@@ -130,12 +142,13 @@ function buildPhoneLayout(): Layout {
   const cardW = 430;
   const shotH = Math.round(cardW * 0.625);
   const devH = Math.max(150, Math.round(clusterH - shotH - gap));
-  const shots = productsData.filter((p) => p.image);
-  const rest = productsData.filter((p) => !p.image);
+  const [row0, row1] = productHalves();
+  const rowH = (row: Product[]) => (row.some((p) => p.image) ? shotH : devH);
+  const h0 = rowH(row0);
   const colX = (i: number, n: number) => 500 + (i - (n - 1) / 2) * (cardW + 50);
   const products: PNode[] = [
-    ...shots.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: shotH, x: colX(i, shots.length), y: below + shotH / 2 })),
-    ...rest.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: devH, x: colX(i, rest.length), y: below + shotH + gap + devH / 2 })),
+    ...row0.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: h0, x: colX(i, row0.length), y: below + h0 / 2 })),
+    ...row1.map((p, i): PNode => ({ kind: 'product', id: p.id, p, w: cardW, h: rowH(row1), x: colX(i, row1.length), y: below + h0 + gap + rowH(row1) / 2 })),
   ];
 
   const cBoxes = clients.map((n) => ({ x0: n.x - n.r, y0: n.y - n.r, x1: n.x + n.r, y1: n.y + n.r }));
@@ -158,21 +171,26 @@ function buildLayout(o: Orient): Layout {
   const packed = packClients(land ? 400 : 500, land ? 500 : 400);
   const clients: CNode[] = projectsData.map((p, i) => ({ kind: 'client', id: p.id, p, ...packed[i] }));
 
-  const shots = productsData.filter((p) => p.image);
-  const rest = productsData.filter((p) => !p.image);
+  // Products sit in two lines in list order (columns on landscape, rows on portrait): the first
+  // half nearest the hub. Screenshot cards are full size, in-development slots smaller.
   const spread = (i: number, n: number, step: number) => (i - (n - 1) / 2) * step;
-  const products: PNode[] = [
-    ...shots.map((p, i): PNode => ({
-      kind: 'product', id: p.id, p, w: 300, h: 188,
-      x: land ? 1185 : 500 + spread(i, shots.length, 340),
-      y: land ? 500 + spread(i, shots.length, 290) : 1130,
-    })),
-    ...rest.map((p, i): PNode => ({
-      kind: 'product', id: p.id, p, w: 190, h: 120,
-      x: land ? 1455 : 500 + spread(i, rest.length, 240),
-      y: land ? 500 + spread(i, rest.length, 210) : 1380,
-    })),
-  ];
+  const sizeOfCard = (p: Product) => (p.image ? { w: 300, h: 188 } : { w: 190, h: 120 });
+  const [near, far] = productHalves();
+  const maxOf = (line: Product[], k: 'w' | 'h') => Math.max(0, ...line.map((p) => sizeOfCard(p)[k]));
+  const nearX = 1185;
+  const farX = nearX + maxOf(near, 'w') / 2 + 40 + maxOf(far, 'w') / 2;
+  const nearY = 1130;
+  const farY = nearY + maxOf(near, 'h') / 2 + 62 + maxOf(far, 'h') / 2;
+  const place = (line: Product[], lineX: number, lineY: number) =>
+    line.map((p, i): PNode => {
+      const { w, h } = sizeOfCard(p);
+      return {
+        kind: 'product', id: p.id, p, w, h,
+        x: land ? lineX : 500 + spread(i, line.length, maxOf(line, 'w') + 40),
+        y: land ? 500 + spread(i, line.length, maxOf(line, 'h') + 100) : lineY,
+      };
+    });
+  const products: PNode[] = [...place(near, nearX, nearY), ...place(far, farX, farY)];
 
   const cBoxes = clients.map((n) => ({ x0: n.x - n.r, y0: n.y - n.r, x1: n.x + n.r, y1: n.y + n.r + 26 }));
   const pBoxes = products.map((n) => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 + 26 }));
@@ -606,7 +624,7 @@ function Network({ track, onChoose, onOpen, onJump }: { track: Track | null; onC
                   type="button"
                   tabIndex={mine ? 0 : -1}
                   onClick={act}
-                  aria-label={`${n.p.name}, ${n.p.industry}, ${fmt(sprintsOf(n.p))} sprints`}
+                  aria-label={`${n.p.name}, ${n.p.industry}, ${sprintText(n.p)}`}
                   className="vn-pop group relative block h-full w-full rounded-full outline-none transition-[scale] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.07] focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                   style={delay}
                 >
@@ -757,7 +775,7 @@ function Network({ track, onChoose, onOpen, onJump }: { track: Track | null; onC
 // ─────────────────────────────────────────────
 
 function PhoneDirectory({ tab, onTab, onOpen }: { tab: Track; onTab: (t: Track) => void; onOpen: (o: Open) => void }) {
-  const byBuild = [...projectsData].sort((a, b) => sprintsOf(b) - sprintsOf(a));
+  const byBuild = [...projectsData].sort((a, b) => sizeOf(b) - sizeOf(a));
   const shown = productsData.filter((p) => !p.placeholder);
   const coming = productsData.filter((p) => p.placeholder);
   // Switching tabs from deep in a list starts the new list at its top
@@ -804,7 +822,7 @@ function PhoneDirectory({ tab, onTab, onOpen }: { tab: Track; onTab: (t: Track) 
                 <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3">
                   <span className="font-serif text-lg leading-tight tracking-tight">{p.name}</span>
                   <span className="text-xs text-[#9fd3ab]">{p.industry}</span>
-                  <span className="text-[11px] text-[#e1e3de]/50 tabular-nums">{fmt(sprintsOf(p))} sprints</span>
+                  <span className="text-[11px] text-[#e1e3de]/50 tabular-nums">{sprintText(p)}</span>
                 </span>
               </button>
             </li>
@@ -887,7 +905,7 @@ function ClientLedger({ onOpen }: { onOpen: (id: string) => void }) {
                 <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#e1e3de]/10">
                   <span className="block h-full origin-left rounded-full bg-[#7fbf8e] transition-transform duration-700" style={{ transform: `scaleX(${sprintsOf(p) / MAX_SPRINTS})` }} />
                 </span>
-                <span className="w-20 text-right tabular-nums text-[#e1e3de]/60">{fmt(sprintsOf(p))} sprints</span>
+                <span className="w-24 text-right tabular-nums text-[#e1e3de]/60">{hasSprints(p) ? `${fmt(sprintsOf(p))} sprints` : '—'}</span>
               </span>
             </button>
           </li>
@@ -986,6 +1004,7 @@ function Detail({ open, onClose }: { open: NonNullable<Open>; onClose: () => voi
   const client = open.kind === 'client' ? projectsData.find((p) => p.id === open.id) : undefined;
   const product = open.kind === 'product' ? productsData.find((p) => p.id === open.id) : undefined;
   const title = client?.name ?? (product?.placeholder ? 'In development' : product?.name) ?? '';
+  const eyebrow = client?.eyebrow ?? product?.eyebrow;
 
   return (
     <div className="vnet fixed inset-0 z-[100] flex justify-end text-[#e1e3de]" role="dialog" aria-modal="true" aria-labelledby="vn-detail-title">
@@ -1021,7 +1040,7 @@ function Detail({ open, onClose }: { open: NonNullable<Open>; onClose: () => voi
           {client && (
             <>
               <span className="rounded-full border border-[#7fbf8e]/30 bg-[#7fbf8e]/10 px-3 py-1 text-[#7fbf8e]">{client.industry}</span>
-              <span className="rounded-full border border-[#e1e3de]/10 px-3 py-1 text-[#e1e3de]/60 tabular-nums">{client.duration}</span>
+              {client.duration && <span className="rounded-full border border-[#e1e3de]/10 px-3 py-1 text-[#e1e3de]/60 tabular-nums">{client.duration}</span>}
             </>
           )}
           {product && (
@@ -1032,21 +1051,25 @@ function Detail({ open, onClose }: { open: NonNullable<Open>; onClose: () => voi
           )}
         </div>
 
-        <h2 id="vn-detail-title" className="mt-5 font-serif text-4xl md:text-5xl tracking-tighter leading-[0.95]">
+        {eyebrow && <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[#e1e3de]/45 leading-relaxed">{eyebrow}</p>}
+        <h2 id="vn-detail-title" className={`${eyebrow ? 'mt-2' : 'mt-5'} font-serif text-4xl md:text-5xl tracking-tighter leading-[0.95]`}>
           {title}
         </h2>
-        <p className="mt-4 text-lg text-[#e1e3de]/70 font-light leading-snug">{client ? `${client.outcome}.` : product?.line}</p>
+        <p className="mt-4 text-lg text-[#e1e3de]/70 font-light leading-snug">{client ? client.description : product?.description ?? product?.line}</p>
 
         {client && (
           <>
-            <div className="mt-6 flex items-center gap-3 text-sm">
-              <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#e1e3de]/10">
-                <span className="block h-full origin-left rounded-full bg-[#7fbf8e]" style={{ transform: `scaleX(${sprintsOf(client) / MAX_SPRINTS})` }} />
-              </span>
-              <span className="tabular-nums text-[#e1e3de]/55">
-                {fmt(sprintsOf(client))} of {fmt(MAX_SPRINTS)} sprints (longest build)
-              </span>
-            </div>
+            {hasSprints(client) && (
+              <div className="mt-6 flex items-center gap-3 text-sm">
+                <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#e1e3de]/10">
+                  <span className="block h-full origin-left rounded-full bg-[#7fbf8e]" style={{ transform: `scaleX(${sprintsOf(client) / MAX_SPRINTS})` }} />
+                </span>
+                <span className="tabular-nums text-[#e1e3de]/55">
+                  {fmt(sprintsOf(client))} of {fmt(MAX_SPRINTS)} sprints (longest build)
+                </span>
+              </div>
+            )}
+            {(client.scope.length > 0 || client.tools.length > 0) && (
             <div className="mt-8 grid gap-8 sm:grid-cols-2">
               <div>
                 <h3 className="mb-3 text-sm font-medium">Scope</h3>
@@ -1070,6 +1093,7 @@ function Detail({ open, onClose }: { open: NonNullable<Open>; onClose: () => voi
                 </div>
               </div>
             </div>
+            )}
           </>
         )}
 

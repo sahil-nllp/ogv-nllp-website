@@ -28,7 +28,7 @@ export const disciplines: Discipline[] = [
       'Go-to-market and launch plan',
       'Retiring rented SaaS for systems the venture owns',
     ],
-    proof: ['efficiency-works', 'canopy-plus', 'coviu', 'edfin'],
+    proof: ['efficiency-works', 'canopy-plus', 'buildcert', 'edfin'],
   },
   {
     id: 'ai',
@@ -42,7 +42,7 @@ export const disciplines: Discipline[] = [
       'Model development and clinical-grade validation',
       'Audit trails and evaluation built in from day one',
     ],
-    proof: ['helfie', 'meaxure-health', 'quadsafe'],
+    proof: ['helfie', 'kyhealth-care', 'quadsafe'],
   },
   {
     id: 'health',
@@ -56,7 +56,7 @@ export const disciplines: Discipline[] = [
       'Integrations across providers, labs and devices',
       'Real-time dashboards and reporting',
     ],
-    proof: ['phenix-health', 'coviu', 'iscope-systems', 'healthful'],
+    proof: ['onephenix', 'iscope-systems', 'prevents-md', 'kyhealth-care'],
   },
   {
     id: 'capital',
@@ -70,7 +70,7 @@ export const disciplines: Discipline[] = [
       'R&D tax offset alignment and experiment logs',
       'Financial models and capital raising support',
     ],
-    proof: ['iscope-systems', 'hark-medical', 'nzimmr'],
+    proof: ['iscope-systems', 'equiomics', 'volt-capital-asia', 'nzimmr'],
   },
 ];
 
@@ -106,7 +106,7 @@ export const leaks: Leak[] = [
     discipline: 'health',
     first: 'Trace where records, results and bookings get stuck between systems.',
     then: 'Connect them into one flow with a shared record and real-time reporting.',
-    proof: 'phenix-health',
+    proof: 'onephenix',
   },
   {
     id: 'runway',
@@ -122,7 +122,7 @@ export const leaks: Leak[] = [
     discipline: 'architecture',
     first: 'Scope the venture and put the right builders on it.',
     then: 'Architect, build and hand over, with knowledge transfer so it stays yours.',
-    proof: 'coviu',
+    proof: 'buildcert',
   },
 ];
 
@@ -132,6 +132,6 @@ export const projectById = (id: string): Project => {
   return p;
 };
 
-export const sprintsOf = (p: Project) => parseFloat(p.duration) || 0;
-export const daysOf = (p: Project) => Number(p.duration.match(/\((\d+)\s*days?\)/i)?.[1] ?? 0);
+export const sprintsOf = (p: Project) => parseFloat(p.duration ?? '') || 0;
+export const daysOf = (p: Project) => Number(p.duration?.match(/\((\d+)\s*days?\)/i)?.[1] ?? 0);
 export const disciplineById = (id: DisciplineId) => disciplines.find((d) => d.id === id)!;
