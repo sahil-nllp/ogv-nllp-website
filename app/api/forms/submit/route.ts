@@ -8,7 +8,7 @@ export const POST = handle(async (body) => {
   const { kind, fields } = cleanFields(body.kind, body.fields);
   checkProof(body.proof, fields.email);
   const to = process.env.CONTACT_TO;
-  if (!to) throw new FormError('The form is not set up yet. Please email us instead.', 503);
+  if (!to) throw new FormError('The form is not set up yet. Please WhatsApp us instead.', 503);
   await send({ to, replyTo: fields.email, ...submissionEmail(kind, fields) });
   // The receipt is a courtesy: the submission is already delivered, so a failure here is not an error
   await send({ to: fields.email, ...receiptEmail(kind, fields) }).catch(() => {});

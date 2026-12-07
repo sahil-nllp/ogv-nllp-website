@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { navLinks } from '../lib/site-config';
+import NewsletterForm from './NewsletterForm';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -11,7 +12,6 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const engageTextRef = useRef<HTMLHeadingElement>(null);
-  const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!footerRef.current || !engageTextRef.current) return;
@@ -95,18 +95,7 @@ export default function Footer() {
                  Receive dispatches on venture plumbing, proprietary AI infrastructure and non-dilutive capital pathways.
                </p>
                
-               <div ref={formRef} className="relative max-w-md flex items-center group">
-                 <input 
-                   type="email" 
-                   placeholder="ENTER EMAIL ADDRESS" 
-                   className="w-full bg-transparent border-b border-[#e1e3de]/20 pb-4 text-sm text-[#e1e3de] font-mono tracking-widest placeholder:text-[#e1e3de]/20 focus:outline-none focus:border-[#e1e3de] transition-colors"
-                 />
-                 <button className="absolute right-0 bottom-4 text-[#e1e3de]/50 hover:text-[#e1e3de] transition-colors pointer-events-auto">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="1" strokeLinecap="square" strokeLinejoin="miter"/>
-                    </svg>
-                 </button>
-               </div>
+               <NewsletterForm />
              </div>
           </div>
 

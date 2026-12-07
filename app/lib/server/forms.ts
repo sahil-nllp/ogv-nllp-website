@@ -9,6 +9,12 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
   3. submit:             the proof must match the form's email; then the submission goes to OGV
                          (reply-to the visitor) and the visitor gets a short receipt.
 
+  Newsletter (footer), double opt-in:
+  1. subscribe:          a signed link (7 days) goes to the address.
+  2. subscribe/confirm:  the link is genuine, so the address becomes a Resend contact, joins the
+                         "OGV Dispatches" segment (what Broadcasts are sent to), and OGV gets a
+                         note (CONTACT_TO). If Resend refuses, the note says so, so no sign-up is lost.
+
   Mail goes through Resend from the verified domain updates.oceangreen.ventures.
 */
 
@@ -53,7 +59,7 @@ export class FormError extends Error {
 
 function env(name: string): string {
   const v = process.env[name];
-  if (!v) throw new FormError('The form is not set up yet. Please email or WhatsApp us instead.', 503);
+  if (!v) throw new FormError('The form is not set up yet. Please WhatsApp us instead.', 503);
   return v;
 }
 
@@ -82,20 +88,22 @@ const normEmail = (e: string) => e.trim().toLowerCase();
 
 type CodeToken = { t: 'code'; email: string; nonce: string; hash: string; exp: number };
 type ProofToken = { t: 'proof'; email: string; exp: number };
+type SubToken = { t: 'sub'; email: string; exp: number };
+type Token = CodeToken | ProofToken | SubToken;
 
-const seal = (p: CodeToken | ProofToken) => {
+const seal = (p: Token) => {
   const body = b64(JSON.stringify(p));
   return `${body}.${sign(body)}`;
 };
 
-function unseal(token: unknown, expired: string): { p: CodeToken | ProofToken; mac: string } {
+function unseal(token: unknown, expired: string): { p: Token; mac: string } {
   if (typeof token !== 'string') throw new FormError(expired);
   const [body, mac] = token.split('.');
   if (!body || !mac) throw new FormError(expired);
   const want = Buffer.from(sign(body));
   const got = Buffer.from(mac);
   if (want.length !== got.length || !timingSafeEqual(want, got)) throw new FormError(expired);
-  const p = JSON.parse(Buffer.from(body, 'base64url').toString()) as CodeToken | ProofToken;
+  const p = JSON.parse(Buffer.from(body, 'base64url').toString()) as Token;
   if (Date.now() > p.exp) throw new FormError(expired);
   return { p, mac };
 }
@@ -130,6 +138,18 @@ export function redeemCode(token: unknown, code: unknown): { email: string; proo
   }
   misses.delete(mac);
   return { email: p.email, proof: seal({ t: 'proof', email: p.email, exp: Date.now() + 2 * 60 * 60 * 1000 }) };
+}
+
+/** Newsletter step 1: a confirm-link token for this address (7 days) */
+export function subscribeToken(email: string): string {
+  return seal({ t: 'sub', email: normEmail(email), exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
+}
+
+/** Newsletter step 2: the confirm link is ours and unexpired; returns the address */
+export function redeemSubscribe(token: unknown): string {
+  const { p } = unseal(token, 'This link has expired.');
+  if (p.t !== 'sub') throw new FormError('This link has expired.');
+  return p.email;
 }
 
 /** On submit: the proof must be ours, unexpired, and for the address in the form */
@@ -215,5 +235,68 @@ export function receiptEmail(kind: FormKind, fields: Record<string, string>) {
     text: `Hi ${first || 'there'},\n\nThanks, we've received your ${what} and will reply to this address soon.\n\nOGV`,
     html: shell(`<p style="margin:0 0 12px;font-size:15px;line-height:1.6">Hi ${esc(first || 'there')},</p>
 <p style="margin:0;font-size:15px;line-height:1.6">Thanks, we've received your ${what} and will reply to this address soon.</p>`),
+  };
+}
+
+// ── Newsletter ─────────────────────────────────────────────
+
+const resend = (path: string, method: string, body?: unknown) =>
+  fetch(`https://api.resend.com${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+
+// The Resend segment newsletter subscribers join ("OGV Dispatches"); Broadcasts are sent to it.
+// Not a secret: it only names the list. RESEND_SEGMENT_ID overrides it.
+const NEWSLETTER_SEGMENT = '64f4cade-abff-4e4c-9723-5d226f48d307';
+
+/** Make a confirmed subscriber a Resend contact (subscribed) in the newsletter segment.
+    Returns false, after logging why, if Resend refused; the caller then tells OGV to add them by hand. */
+export async function addSubscriber(email: string): Promise<boolean> {
+  const segment = process.env.RESEND_SEGMENT_ID || NEWSLETTER_SEGMENT;
+  const created = await resend('/contacts', 'POST', {
+    email,
+    unsubscribed: false,
+    ...(segment ? { segments: [{ id: segment }] } : {}),
+  });
+  if (created.ok) return true;
+  const why = `${created.status} ${await created.text().catch(() => '')}`;
+
+  // Most likely they're already a contact (e.g. subscribing again after unsubscribing):
+  // resubscribe them, then make sure they're in the segment.
+  const who = encodeURIComponent(email);
+  const updated = await resend(`/contacts/${who}`, 'PATCH', { unsubscribed: false });
+  const joined = segment ? await resend(`/contacts/${who}/segments/${encodeURIComponent(segment)}`, 'POST') : updated;
+  if (updated.ok && joined.ok) return true;
+  console.error('Resend contact error', why, '| update', updated.status, '| segment', joined.status);
+  return false;
+}
+
+export function confirmSubscribeEmail(link: string) {
+  return {
+    subject: 'Confirm your OGV subscription',
+    text: `Confirm you'd like OGV dispatches on venture plumbing, proprietary AI infrastructure and non-dilutive capital:
+
+${link}
+
+The link works for 7 days. If you didn't ask for this, ignore this email and you won't be subscribed.`,
+    html: shell(`<p style="margin:0 0 16px;font-size:15px;line-height:1.6">Confirm you'd like OGV dispatches on venture plumbing, proprietary AI infrastructure and non-dilutive capital.</p>
+<a href="${esc(link)}" style="display:inline-block;background:#0c0d0c;color:#e1e3de;text-decoration:none;font-size:15px;font-weight:600;padding:14px 22px;border-radius:12px">Confirm subscription</a>
+<p style="margin:16px 0 0;font-size:13px;color:#6b6f6a;line-height:1.6">The link works for 7 days. If you didn't ask for this, ignore this email and you won't be subscribed.</p>`),
+  };
+}
+
+export function newSubscriberEmail(email: string, onList: boolean) {
+  const todo = 'Resend did not accept this contact automatically, so add it by hand in Resend: Audience, then Add contacts (and to your newsletter segment).';
+  return {
+    subject: `${onList ? 'New subscriber' : 'Action needed: new subscriber'}: ${email}`,
+    text: `${email} confirmed their subscription to OGV dispatches.${onList ? '' : `
+
+${todo}`}`,
+    html: shell(`<p style="margin:0 0 4px;font-size:18px;font-weight:600">New subscriber</p>
+<p style="margin:0;font-size:15px;line-height:1.6">${esc(email)} confirmed their subscription to OGV dispatches.</p>${
+      onList ? '' : `<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#9a4a2e">${esc(todo)}</p>`
+    }`),
   };
 }
