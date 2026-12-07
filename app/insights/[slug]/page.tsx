@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JsonLd, pageMetadata } from '../../lib/seo';
+import { siteConfig } from '../../lib/site-config';
 import Image from 'next/image';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
@@ -12,6 +15,26 @@ export function generateStaticParams() {
   }));
 }
 
+// "October 12, 2026" -> "2026-10-12"
+const isoDate = (d: string) => {
+  const t = new Date(`${d} 12:00 UTC`);
+  return Number.isNaN(t.getTime()) ? undefined : t.toISOString().slice(0, 10);
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const article = insightsData.find((a) => a.slug === slug);
+  if (!article) return {};
+  return pageMetadata({
+    title: article.title,
+    description: article.excerpt,
+    path: `/insights/${article.slug}`,
+    image: { url: article.coverImage, alt: article.title },
+    type: 'article',
+    publishedTime: isoDate(article.date),
+  });
+}
+
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
   const article = insightsData.find((a) => a.slug === resolvedParams.slug);
@@ -20,8 +43,22 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     notFound();
   }
 
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.excerpt,
+    image: [article.coverImage],
+    datePublished: isoDate(article.date),
+    articleSection: article.category,
+    mainEntityOfPage: `${siteConfig.siteUrl}/insights/${article.slug}`,
+    author: { '@id': `${siteConfig.siteUrl}/#organization` },
+    publisher: { '@id': `${siteConfig.siteUrl}/#organization` },
+  };
+
   return (
     <main className="bg-[#0c0d0c] text-[#e1e3de]">
+      <JsonLd data={articleLd} />
       
       {/* Background Ambient Glow for the right side */}
       <div className="absolute top-0 right-0 w-[60vw] h-[60vw] -translate-y-1/2 translate-x-1/4 rounded-full bg-[#fdf5cc]/[0.02] blur-[120px] pointer-events-none" />

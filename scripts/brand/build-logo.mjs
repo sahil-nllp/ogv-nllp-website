@@ -89,3 +89,7 @@ writeFileSync('public/brand/hd/ogv-logo-on-light-3840x2160.png', await sharp(Buf
 writeFileSync('public/brand/hd/ogv-icon-2048.png', await png(iconSvg, 2048));
 
 console.log('Built public/brand/*, app/icon.svg, app/apple-icon.png, app/favicon.ico');
+
+// Social share card (Open Graph / Twitter), 1200x630
+writeFileSync('public/og.png', await sharp(Buffer.from(onBackdrop(light, BG, 1200, 630)), { density: 72 }).png().toBuffer());
+console.log('Built public/og.png');

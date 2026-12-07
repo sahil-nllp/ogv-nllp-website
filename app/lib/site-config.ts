@@ -20,9 +20,45 @@ export const siteConfig = {
   whatsappUrl: whatsappNumber ? `https://wa.me/${whatsappNumber}` : '/contact',
   whatsappDisplay: '+61 457 513 359',
 
-  // TODO(owner): production domain name (used for metadata URLs)
-  siteUrl: 'https://ogv.com.au',
+  // The canonical origin for metadata, the sitemap and share links. Set NEXT_PUBLIC_SITE_URL in
+  // Vercel once a custom domain is attached; until then the Vercel production domain is used.
+  siteUrl: siteUrl(),
+
+  keywords: [
+    'venture studio',
+    'venture building',
+    'venture plumbing',
+    'product development partner',
+    'proprietary AI',
+    'MCP engineering',
+    'connected health',
+    'digital health',
+    'healthtech development',
+    'non-dilutive capital',
+    'R&D tax incentive',
+    'grants and tenders',
+    'Sydney',
+    'Australia',
+  ],
+  locale: 'en_AU',
+  themeColor: '#0c0d0c',
+  address: {
+    street: 'Level 32, 1 Farrer Place',
+    locality: 'Sydney',
+    region: 'NSW',
+    postcode: '2000',
+    country: 'AU',
+  },
+  ogImage: { url: '/og.png', width: 1200, height: 630, alt: 'OGV' },
 } as const;
+
+function siteUrl() {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit) return explicit.replace(/\/$/, '');
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return 'http://localhost:3000';
+}
 
 export const navLinks = [
   { label: 'Expertise', href: '/expertise' },

@@ -6,12 +6,14 @@ import McpExplainer from '../components/expertise/McpExplainer';
 import CapitalPathways from '../components/expertise/CapitalPathways';
 import Footer from '../components/Footer';
 import { siteConfig } from '../lib/site-config';
+import { pageMetadata } from '../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Expertise — OGV',
+export const metadata: Metadata = pageMetadata({
+  title: 'Expertise',
+  path: '/expertise',
   description:
     'Venture architecture, proprietary AI and MCP engineering, connected health ecosystems and non-dilutive capital: grants, tenders and R&D tax offsets.',
-};
+});
 
 /*
   /expertise goes deeper than the homepage's capability cards and lifecycle (which stay on the home page):

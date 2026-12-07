@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
@@ -7,6 +7,7 @@ import IntroLoader, { INTRO_SCRIPT } from "./components/IntroLoader";
 import { SmoothCursor } from "./components/ui/smooth-cursor";
 import ScrollProgressBar from "./components/ScrollProgressBar";
 import { siteConfig } from "./lib/site-config";
+import { JsonLd, organizationLd, pageMetadata } from "./lib/seo";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -16,20 +17,25 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
-  title: siteConfig.title,
-  description: siteConfig.description,
-  openGraph: {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
-    locale: "en_AU",
-    type: "website",
+  ...pageMetadata({ description: siteConfig.description, path: "/" }),
+  title: { default: siteConfig.title, template: `%s — ${siteConfig.name}` },
+  applicationName: siteConfig.name,
+  keywords: [...siteConfig.keywords],
+  authors: [{ name: siteConfig.legalName, url: siteConfig.siteUrl }],
+  creator: siteConfig.legalName,
+  publisher: siteConfig.legalName,
+  category: "technology",
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-  },
+};
+
+export const viewport: Viewport = {
+  themeColor: siteConfig.themeColor,
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -44,6 +50,7 @@ export default function RootLayout({
       >
         {/* Decides before first paint whether the landing intro plays (sets <html data-intro>) */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <JsonLd data={organizationLd()} />
         <IntroLoader />
         <SmoothCursor />
         <ScrollProgressBar />

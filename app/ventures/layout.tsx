@@ -1,11 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '../lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Ventures — OGV',
+export const metadata = pageMetadata({
+  title: 'Ventures',
+  path: '/ventures',
   description:
-    'The client ventures OGV has plumbed from first brief to scale, and the products we build and run ourselves.',
-};
+    'The client ventures OGV has plumbed from first brief to scale across HealthTech, FinTech, InsurTech and deep tech, plus the products we build and run ourselves: TradiePay, Industrial Shield and Remixcode AI.',
+});
 
-export default function VenturesLayout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
 }
