@@ -4,9 +4,10 @@
 // still has to supply (see ogv_master_developer_handoff.md).
 // ─────────────────────────────────────────────
 
-// TODO(owner): OGV's WhatsApp business number, digits only with country code, e.g. '61400000000'.
-// Until it is set, every WhatsApp link falls back to the contact page.
-const whatsappNumber = '';
+// OGV's WhatsApp business number, digits only with country code. If it is ever cleared, every
+// WhatsApp link falls back to the contact page. OGV publishes no direct email address: enquiries
+// come through the contact form or WhatsApp.
+const whatsappNumber = '61457513359';
 
 export const siteConfig = {
   name: 'OGV',
@@ -17,9 +18,7 @@ export const siteConfig = {
 
   whatsappNumber,
   whatsappUrl: whatsappNumber ? `https://wa.me/${whatsappNumber}` : '/contact',
-
-  // TODO(owner): primary OGV contact & form destination email
-  contactEmail: 'hello@ogv.com.au',
+  whatsappDisplay: '+61 457 513 359',
 
   // TODO(owner): production domain name (used for metadata URLs)
   siteUrl: 'https://ogv.com.au',

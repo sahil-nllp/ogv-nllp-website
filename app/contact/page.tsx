@@ -92,24 +92,23 @@ export default function ContactPage() {
 
             {/* Telemetry Data Blocks */}
             <div className="flex flex-col gap-6 border-l border-[#e1e3de]/10 pl-6">
-               <div>
-                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e1e3de]/40 mb-1">Direct Comms</p>
-                 <a href={`mailto:${siteConfig.contactEmail}`} className="text-lg tracking-wide hover:text-white transition-colors duration-300">
-                   {siteConfig.contactEmail}
-                 </a>
-               </div>
                <div id="whatsapp">
                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e1e3de]/40 mb-2">WhatsApp</p>
                  {siteConfig.whatsappNumber ? (
-                   <a
-                     href={siteConfig.whatsappUrl}
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="inline-flex items-center gap-2.5 rounded-full border border-[#e1e3de]/15 px-4 py-2 text-sm tracking-wide transition-colors duration-300 hover:border-[#7fbf8e]/60 hover:text-white"
-                   >
-                     <WhatsAppIcon className="h-4 w-4 text-[#7fbf8e]" />
-                     Message us on WhatsApp
-                   </a>
+                   <div className="flex flex-col items-start gap-3">
+                     <a href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-lg tracking-wide tabular-nums hover:text-white transition-colors duration-300">
+                       {siteConfig.whatsappDisplay}
+                     </a>
+                     <a
+                       href={siteConfig.whatsappUrl}
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       className="inline-flex items-center gap-2.5 rounded-full border border-[#e1e3de]/15 px-4 py-2 text-sm tracking-wide transition-colors duration-300 hover:border-[#7fbf8e]/60 hover:text-white"
+                     >
+                       <WhatsAppIcon className="h-4 w-4 text-[#7fbf8e]" />
+                       Message us on WhatsApp
+                     </a>
+                   </div>
                  ) : (
                    <p className="inline-flex items-center gap-2.5 text-sm tracking-wide text-[#e1e3de]/55">
                      <WhatsAppIcon className="h-4 w-4 text-[#7fbf8e]/70" />
