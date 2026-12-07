@@ -159,9 +159,9 @@ export default function CtaRevealFooterVariant() {
                    </span>
                    <span className="text-2xl md:text-4xl -rotate-45 transition-transform duration-500 group-hover:rotate-0 group-hover:translate-x-1">→</span>
                  </Link>
-                 {siteConfig.whatsappNumber && (
-                   <a href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-xs md:text-sm tracking-widest uppercase tabular-nums border-b border-[#e1e3de]/30 pb-1 hover:border-[#e1e3de] transition-colors">
-                     WhatsApp {siteConfig.whatsappDisplay}
+                 {siteConfig.hasWhatsapp && (
+                   <a href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-xs md:text-sm tracking-widest uppercase border-b border-[#e1e3de]/30 pb-1 hover:border-[#e1e3de] transition-colors">
+                     Message us on WhatsApp
                    </a>
                  )}
               </div>

@@ -94,11 +94,8 @@ export default function ContactPage() {
             <div className="flex flex-col gap-6 border-l border-[#e1e3de]/10 pl-6">
                <div id="whatsapp">
                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e1e3de]/40 mb-2">WhatsApp</p>
-                 {siteConfig.whatsappNumber ? (
+                 {siteConfig.hasWhatsapp ? (
                    <div className="flex flex-col items-start gap-3">
-                     <a href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-lg tracking-wide tabular-nums hover:text-white transition-colors duration-300">
-                       {siteConfig.whatsappDisplay}
-                     </a>
                      <a
                        href={siteConfig.whatsappUrl}
                        target="_blank"

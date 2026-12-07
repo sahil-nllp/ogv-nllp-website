@@ -37,7 +37,7 @@ export default function ExpertisePage() {
             Found your <span className="italic font-light opacity-90">leak?</span>
           </h2>
           <div className="flex flex-wrap items-center gap-3">
-            {siteConfig.whatsappNumber && (
+            {siteConfig.hasWhatsapp && (
               <a
                 href={siteConfig.whatsappUrl}
                 target="_blank"

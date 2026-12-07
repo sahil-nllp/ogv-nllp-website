@@ -72,7 +72,6 @@ export const organizationLd = () => ({
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'sales',
-        telephone: siteConfig.whatsappDisplay.replace(/\s/g, ''),
         url: `${siteConfig.siteUrl}/contact`,
         areaServed: 'Worldwide',
         availableLanguage: 'English',

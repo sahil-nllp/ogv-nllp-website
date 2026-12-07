@@ -228,7 +228,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
           Start a venture
           <span aria-hidden="true">→</span>
         </Link>
-        {siteConfig.whatsappNumber && (
+        {siteConfig.hasWhatsapp && (
           <a
             href={siteConfig.whatsappUrl}
             target="_blank"
