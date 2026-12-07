@@ -24,7 +24,7 @@ const projects = [
   {
     title: "Histopathology Labs",
     subtitle: "DIGITAL SPECIMEN INFRASTRUCTURE",
-    description: "Deploying a state-of-the-art digital specimen viewing and end-to-end tracking system—delivering unbroken chain-of-custody visibility and high-precision diagnostic workflows.",
+    description: "Deployed a state-of-the-art digital specimen tracking system—delivering unbroken chain-of-custody visibility and high-precision diagnostic workflows.",
     image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=2670&auto=format&fit=crop",
   },
   {
