@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/expertise', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/ventures', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/social-impact', priority: 0.7, changeFrequency: 'monthly' },
-    { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/insights', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.8, changeFrequency: 'yearly' },
   ];

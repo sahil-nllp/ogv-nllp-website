@@ -37,7 +37,6 @@ export function GET() {
     `- [Expertise](${u('/expertise')}): the four disciplines, with proof ventures`,
     `- [Ventures](${u('/ventures')}): every client build and OGV's own products`,
     `- [Social Impact](${u('/social-impact')}): ventures built for social good and how to apply`,
-    `- [About](${u('/about')}): who OGV is and how it works`,
     `- [Insights](${u('/insights')}): articles`,
     `- [Contact](${u('/contact')}): start a conversation`,
     '',
