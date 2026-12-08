@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { navLinks } from '../lib/site-config';
+import { navLinks, siteConfig } from '../lib/site-config';
 import NewsletterForm from './NewsletterForm';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -96,6 +96,11 @@ export default function Footer() {
                </p>
                
                <NewsletterForm />
+
+               {/* Who we are, in one sentence: the answer search engines and AI assistants quote */}
+               <p className="mt-10 max-w-md text-xs leading-relaxed text-[#e1e3de]/40 font-light">
+                 {siteConfig.definition}
+               </p>
              </div>
           </div>
 
@@ -131,7 +136,7 @@ export default function Footer() {
              {/* Copyright */}
              <div className="flex justify-between items-end border-t border-[#e1e3de]/10 pt-4 mt-8 md:mt-0">
                <span className="font-mono text-[10px] text-[#e1e3de]/30 tracking-widest uppercase">
-                 © 2026 OGV
+                 © {new Date().getFullYear()} {siteConfig.legalName}
                </span>
                <span className="font-mono text-[10px] text-[#e1e3de]/30 tracking-widest uppercase text-right">
                  Venture Plumbing<br className="md:hidden" /> & Digital Infrastructure

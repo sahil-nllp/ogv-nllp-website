@@ -13,9 +13,20 @@ const whatsappLink = 'https://wa.me/message/MHAJ3NJNA4IQH1';
 export const siteConfig = {
   name: 'OGV',
   legalName: 'Ocean Green Ventures',
-  title: 'OGV — Venture Plumbing & Digital Infrastructure',
+  // How the brand is written when it must be unambiguous: "OGV" alone is also a video format, so
+  // titles, structured data and the one-line definition below always pair it with the full name.
+  brand: 'Ocean Green Ventures (OGV)',
+  alternateNames: ['OGV', 'Ocean Green Ventures (OGV)', 'OceanGreen Ventures', 'oceangreen.ventures'],
+  title: 'Ocean Green Ventures (OGV) — Venture Plumbing & Digital Infrastructure',
   description:
-    'OGV plumbs proprietary AI and MCP infrastructure, connected health ecosystems and non-dilutive capital pathways into market-ready ventures.',
+    'Ocean Green Ventures (OGV) is a Sydney-based venture studio that plumbs proprietary AI and MCP infrastructure, connected health ecosystems and non-dilutive capital pathways into market-ready ventures.',
+  // The one-sentence answer to "What is OGV?", shown in every footer and used by /llms.txt
+  definition:
+    'Ocean Green Ventures (OGV) is an independent venture studio headquartered in Sydney, Australia. It builds and scales new ventures — proprietary AI and MCP infrastructure, connected health systems and non-dilutive capital pathways — in focused 30-day sprints.',
+  // TODO(owner): OGV's official profiles (LinkedIn company page, Crunchbase, X, YouTube, Google Business
+  // Profile...). Each one confirms to Google and AI assistants that this site and that company are the
+  // same entity. Add full URLs only for profiles that exist.
+  sameAs: [] as string[],
 
   hasWhatsapp: Boolean(whatsappLink),
   whatsappUrl: whatsappLink || '/contact',

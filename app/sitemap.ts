@@ -23,5 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     };
   });
-  return [...pages.map((p) => ({ url: u(p.path), changeFrequency: p.changeFrequency, priority: p.priority })), ...articles];
+  // Pages change with each deploy, so the build time is their honest last-modified date
+  const built = new Date();
+  return [...pages.map((p) => ({ url: u(p.path), lastModified: built, changeFrequency: p.changeFrequency, priority: p.priority })), ...articles];
 }

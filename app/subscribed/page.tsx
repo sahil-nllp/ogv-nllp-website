@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 // Where the newsletter confirm link lands
 export const metadata: Metadata = {
-  title: { absolute: 'Subscription — OGV' },
+  title: { absolute: 'Subscription | Ocean Green Ventures (OGV)' },
   robots: { index: false, follow: false },
 };
 

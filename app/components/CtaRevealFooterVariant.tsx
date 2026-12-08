@@ -191,7 +191,7 @@ export default function CtaRevealFooterVariant() {
 
            {/* Bottom Legal Bar */}
            <div ref={legalRef} className="relative z-10 w-full px-8 md:px-16 flex flex-col md:flex-row justify-between items-center gap-4 text-[#e1e3de]/40 font-mono text-[9px] uppercase tracking-widest pt-6 mt-auto border-t border-[#e1e3de]/10">
-              <p>© {new Date().getFullYear()} OGV. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} {siteConfig.brand}. All rights reserved.</p>
               <div className="flex gap-8">
                  <a href="#" className="hover:text-[#e1e3de] transition-colors">Privacy Policy</a>
                  <a href="#" className="hover:text-[#e1e3de] transition-colors">Terms of Service</a>

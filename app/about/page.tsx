@@ -141,7 +141,7 @@ export default function AboutPage() {
           </h1>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24">
             <p className="text-xl md:text-2xl font-light text-[#e1e3de]/80 leading-relaxed max-w-2xl">
-              <span className="font-extrabold">OGV</span> is a private, independent product development partner. We focus on building and scaling new ventures through clear, simple, and reliable processes.
+              <span className="font-extrabold">Ocean Green Ventures (OGV)</span> is a private, independent venture studio and product development partner, headquartered in Sydney, Australia. We focus on building and scaling new ventures through clear, simple, and reliable processes.
             </p>
             <p className="text-base md:text-lg text-[#e1e3de]/50 font-light leading-relaxed max-w-xl">
               By working in focused, 30-day blocks, we offer predictable costs and transparent work, making sure our partners around the world always know what to expect.
@@ -238,6 +238,40 @@ export default function AboutPage() {
             })}
           </div>
 
+        </div>
+      </section>
+
+      {/* 3b. AT A GLANCE: plain questions with direct answers, the format search and AI answers quote */}
+      <section aria-labelledby="about-glance" className="w-full px-6 md:px-12 lg:px-24 pb-32">
+        <div className="max-w-7xl mx-auto border-t border-[#e1e3de]/10 pt-20">
+          <h2 id="about-glance" className="font-serif text-4xl md:text-5xl text-[#e1e3de] tracking-tight mb-14">
+            OGV <span className="italic font-light opacity-80">at a glance.</span>
+          </h2>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
+            {[
+              {
+                q: 'What is OGV?',
+                a: 'Ocean Green Ventures (OGV) is an independent venture studio and product development partner. It builds and scales new ventures, from the first technical architecture to launch and growth.',
+              },
+              {
+                q: 'Where is OGV based?',
+                a: 'OGV is headquartered at Level 32, 1 Farrer Place, Sydney NSW 2000, Australia, and works with partners around the world.',
+              },
+              {
+                q: 'What does OGV build?',
+                a: 'Proprietary AI and MCP infrastructure, connected health systems for providers and clinics, and the roadmaps that unlock non-dilutive capital such as grants, tenders and R&D tax offsets. It also builds and runs its own products, including TradiePay, Industrial Shield and Remixcode AI.',
+              },
+              {
+                q: 'How does OGV work with founders?',
+                a: 'In focused 30-day blocks with predictable costs and transparent progress. For social ventures, OGV offers 100% OGV-funded builds or pay-what-you-can-afford partnerships.',
+              },
+            ].map((item) => (
+              <div key={item.q} className="border-l border-emerald-400/30 pl-6">
+                <dt className="font-serif text-2xl text-[#e1e3de] mb-3">{item.q}</dt>
+                <dd className="text-base md:text-lg text-[#e1e3de]/60 font-light leading-relaxed">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

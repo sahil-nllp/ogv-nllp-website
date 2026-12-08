@@ -19,10 +19,11 @@ export function pageMetadata({
   type?: 'website' | 'article';
   publishedTime?: string;
 }): Metadata {
-  const fullTitle = title ? `${title} — ${siteConfig.name}` : siteConfig.title;
+  // Every title carries the full brand, so a search for "Ocean Green Ventures" matches every page
+  const fullTitle = title ? `${title} | ${siteConfig.brand}` : siteConfig.title;
   const images = [image ?? siteConfig.ogImage];
   return {
-    // absolute: a nested layout's own title would otherwise stop the root "%s — OGV" template
+    // absolute: a nested layout's own title would otherwise stop the root title template
     ...(title ? { title: { absolute: fullTitle } } : {}),
     description,
     alternates: { canonical: path },
@@ -30,7 +31,7 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
-      siteName: siteConfig.name,
+      siteName: siteConfig.legalName,
       locale: siteConfig.locale,
       type,
       images,
@@ -56,11 +57,33 @@ export const organizationLd = () => ({
     {
       '@type': 'Organization',
       '@id': `${siteConfig.siteUrl}/#organization`,
-      name: siteConfig.name,
+      name: siteConfig.legalName,
+      alternateName: siteConfig.alternateNames,
       legalName: siteConfig.legalName,
       url: siteConfig.siteUrl,
-      logo: `${siteConfig.siteUrl}/brand/ogv-icon-512.png`,
-      description: siteConfig.description,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteConfig.siteUrl}/brand/ogv-icon-512.png`,
+        width: 512,
+        height: 512,
+      },
+      image: `${siteConfig.siteUrl}${siteConfig.ogImage.url}`,
+      description: siteConfig.definition,
+      slogan: 'Venture Plumbing & Digital Infrastructure',
+      areaServed: ['Australia', 'Worldwide'],
+      knowsAbout: [
+        'Venture building',
+        'Product development',
+        'Proprietary AI',
+        'Model Context Protocol (MCP) engineering',
+        'Connected health and HealthTech',
+        'Digital health infrastructure',
+        'Non-dilutive capital',
+        'R&D tax incentive',
+        'Grants and tenders',
+        'Social impact ventures',
+      ],
+      ...(siteConfig.sameAs.length ? { sameAs: siteConfig.sameAs } : {}),
       address: {
         '@type': 'PostalAddress',
         streetAddress: siteConfig.address.street,
@@ -81,7 +104,9 @@ export const organizationLd = () => ({
       '@type': 'WebSite',
       '@id': `${siteConfig.siteUrl}/#website`,
       url: siteConfig.siteUrl,
-      name: siteConfig.name,
+      // Google takes the site name shown in results from here
+      name: siteConfig.legalName,
+      alternateName: siteConfig.alternateNames,
       description: siteConfig.description,
       inLanguage: 'en-AU',
       publisher: { '@id': `${siteConfig.siteUrl}/#organization` },
