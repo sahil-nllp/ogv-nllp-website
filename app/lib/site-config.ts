@@ -17,9 +17,10 @@ export const siteConfig = {
   // titles, structured data and the one-line definition below always pair it with the full name.
   brand: 'Ocean Green Ventures (OGV)',
   alternateNames: ['OGV', 'Ocean Green Ventures (OGV)', 'OceanGreen Ventures', 'oceangreen.ventures'],
-  title: 'Ocean Green Ventures (OGV) — Venture Plumbing & Digital Infrastructure',
+  // Home page title and description, kept within what Google shows (~60 and ~160 characters)
+  title: 'Ocean Green Ventures (OGV) | Venture Studio, Sydney',
   description:
-    'Ocean Green Ventures (OGV) is a Sydney-based venture studio that plumbs proprietary AI and MCP infrastructure, connected health ecosystems and non-dilutive capital pathways into market-ready ventures.',
+    'Ocean Green Ventures (OGV) is a Sydney venture studio building proprietary AI, MCP infrastructure, connected health systems and non-dilutive capital pathways.',
   // The one-sentence answer to "What is OGV?", shown in every footer and used by /llms.txt
   definition:
     'Ocean Green Ventures (OGV) is an independent venture studio headquartered in Sydney, Australia. It builds and scales new ventures — proprietary AI and MCP infrastructure, connected health systems and non-dilutive capital pathways — in focused 30-day sprints.',

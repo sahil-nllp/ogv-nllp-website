@@ -21,16 +21,20 @@ export function pageMetadata({
 }): Metadata {
   // Every title carries the full brand, so a search for "Ocean Green Ventures" matches every page
   const fullTitle = title ? `${title} | ${siteConfig.brand}` : siteConfig.title;
+  const url = `${siteConfig.siteUrl}${path === '/' ? '/' : path}`;
   const images = [image ?? siteConfig.ogImage];
   return {
     // absolute: a nested layout's own title would otherwise stop the root title template
     ...(title ? { title: { absolute: fullTitle } } : {}),
     description,
-    alternates: { canonical: path },
+    // The home page's canonical is rendered by app/page.tsx instead (HomeCanonical): Next.js strips
+    // the trailing slash from metadata canonicals, and audit tools flag "https://domain" when the
+    // page is fetched as "https://domain/".
+    ...(path === '/' ? {} : { alternates: { canonical: url } }),
     openGraph: {
       title: fullTitle,
       description,
-      url: path,
+      url,
       siteName: siteConfig.legalName,
       locale: siteConfig.locale,
       type,
@@ -113,3 +117,9 @@ export const organizationLd = () => ({
     },
   ],
 });
+
+// The home page's canonical, exactly as browsers and Search Console request it (with the slash).
+// React hoists this <link> into <head>.
+export function HomeCanonical() {
+  return <link rel="canonical" href={`${siteConfig.siteUrl}/`} />;
+}

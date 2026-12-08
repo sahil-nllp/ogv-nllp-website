@@ -1,3 +1,4 @@
+import { HomeCanonical } from "./lib/seo";
 import Hero from "./components/Hero";
 import OperationalNodes from "./components/OperationalNodes";
 import LifecycleNumerals from "./components/lifecycle/LifecycleNumerals";
@@ -11,6 +12,7 @@ import CtaRevealFooterVariant from "./components/CtaRevealFooterVariant";
 export default function Home() {
   return (
     <main className="relative bg-[#0c0d0c]">
+      <HomeCanonical />
       <Hero />
       <OperationalNodes />
       <LifecycleNumerals />

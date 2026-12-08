@@ -24,10 +24,11 @@ export default function robots(): MetadataRoute.Robots {
   if (isPreview) return { rules: { userAgent: '*', disallow: '/' } };
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/api/', '/subscribed'] },
-      { userAgent: AI_SEARCH_BOTS, allow: '/', disallow: ['/api/', '/subscribed'] },
+      // No 'Allow: /': everything not disallowed is allowed, and a leading Allow confuses parsers
+      // that apply the first matching rule rather than the most specific one.
+      { userAgent: '*', disallow: ['/api/', '/subscribed'] },
+      { userAgent: AI_SEARCH_BOTS, disallow: ['/api/', '/subscribed'] },
     ],
     sitemap: `${siteConfig.siteUrl}/sitemap.xml`,
-    host: siteConfig.siteUrl,
   };
 }

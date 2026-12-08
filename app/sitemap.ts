@@ -6,7 +6,7 @@ import { insightsData } from './lib/insights-data';
 export default function sitemap(): MetadataRoute.Sitemap {
   const u = (path: string) => `${siteConfig.siteUrl}${path}`;
   const pages: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' | 'yearly' }[] = [
-    { path: '', priority: 1, changeFrequency: 'weekly' },
+    { path: '/', priority: 1, changeFrequency: 'weekly' },
     { path: '/expertise', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/ventures', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/social-impact', priority: 0.7, changeFrequency: 'monthly' },
