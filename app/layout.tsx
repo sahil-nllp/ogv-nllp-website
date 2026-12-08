@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import Header from "./components/Header";
@@ -21,14 +22,19 @@ const plusJakartaSans = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   ...pageMetadata({ description: siteConfig.description, path: "/" }),
-  title: { default: siteConfig.title, template: `%s — ${siteConfig.name}` },
-  applicationName: siteConfig.name,
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.brand}` },
+  applicationName: siteConfig.legalName,
   keywords: [...siteConfig.keywords],
   authors: [{ name: siteConfig.legalName, url: siteConfig.siteUrl }],
   creator: siteConfig.legalName,
   publisher: siteConfig.legalName,
   category: "technology",
   formatDetection: { telephone: false, email: false, address: false },
+  // Search console ownership codes, set in Vercel (only needed if not verifying by DNS)
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   robots: {
     index: true,
     follow: true,
@@ -59,6 +65,7 @@ export default function RootLayout({
         <ScrollProgressBar />
         <Header />
         <SmoothScroll>{children}</SmoothScroll>
+        <Analytics />
       </body>
     </html>
   );
